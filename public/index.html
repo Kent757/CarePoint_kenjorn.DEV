@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111c31">
+  <meta
+    name="description"
+    content="CarePoint Clinic Management System for patient appointments and priority queue management."
+  >
+
+  <title>CarePoint | Clinic Management</title>
+
+  <!-- Relative paths for local preview and Express static hosting -->
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+  <div class="auth-page">
+
+    <!-- LEFT BRAND PANEL -->
+    <aside class="auth-brand-panel">
+      <div class="auth-brand">
+        <div class="auth-brand-icon" aria-hidden="true">+</div>
+
+        <div>
+          <h2>CarePoint</h2>
+          <p>Clinic Management System</p>
+        </div>
+      </div>
+
+      <div class="auth-brand-content">
+        <p class="eyebrow">YOUR HEALTH, OUR PRIORITY</p>
+
+        <h1>Better care starts with a better experience.</h1>
+
+        <p>
+          Manage clinic appointments and patient queues through
+          one organized, reliable system.
+        </p>
+
+        <ul class="auth-feature-list">
+          <li>
+            <span class="auth-feature-check" aria-hidden="true">âœ“</span>
+            Organized patient appointments
+          </li>
+
+          <li>
+            <span class="auth-feature-check" aria-hidden="true">âœ“</span>
+            Priority queue management
+          </li>
+
+          <li>
+            <span class="auth-feature-check" aria-hidden="true">âœ“</span>
+            Convenient account access
+          </li>
+        </ul>
+      </div>
+
+      <p class="auth-brand-footer">
+        CarePoint Clinic Management System<br>
+        Academic Project · DSA
+      </p>
+    </aside>
+
+    <!-- RIGHT AUTHENTICATION PANEL -->
+    <main class="auth-main">
+      <div class="auth-card">
+
+        <!-- MOBILE BRAND -->
+        <div class="auth-mobile-brand">
+          <div class="auth-brand-icon" aria-hidden="true">+</div>
+
+          <div>
+            <h2>CarePoint</h2>
+            <p>Clinic Management System</p>
+          </div>
+        </div>
+
+        <!-- ==================== SIGN IN ==================== -->
+        <section id="login-view">
+          <header class="auth-heading">
+            <p class="eyebrow">WELCOME BACK</p>
+            <h1>Sign in to CarePoint</h1>
+            <p>Enter your account details to continue.</p>
+          </header>
+
+          <form id="login-form" class="auth-form">
+            <div class="auth-field">
+              <label for="login-email">Email Address</label>
+
+              <div class="auth-input-wrap">
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  autocomplete="username"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label for="login-password">Password</label>
+
+              <div class="auth-input-wrap">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="auth-options">
+              <label class="auth-remember" for="show-password">
+                <input id="show-password" type="checkbox">
+                Show password
+              </label>
+            </div>
+
+            <button
+              class="auth-submit"
+              id="login-button"
+              type="submit"
+            >
+              Sign In
+            </button>
+
+            <p
+              id="login-message"
+              class="auth-message"
+              aria-live="polite"
+              role="status"
+            ></p>
+          </form>
+
+          <div class="auth-divider">NEW TO CAREPOINT?</div>
+
+          <p class="auth-switch">
+            Don't have an account?
+
+            <a href="#signup" id="show-signup" class="auth-link">
+              Create Account
+            </a>
+          </p>
+
+          <div class="auth-security-note">
+            <strong>Secure access</strong>
+
+            <p>
+              Sign in using your registered account. Access is
+              determined by your account role.
+            </p>
+          </div>
+        </section>
+
+        <!-- ==================== CREATE ACCOUNT ==================== -->
+        <section id="signup-view" class="auth-hidden">
+          <header class="auth-heading">
+            <p class="eyebrow">JOIN CAREPOINT</p>
+            <h1>Create your account</h1>
+            <p>Enter your details to register as a patient.</p>
+          </header>
+
+          <form id="signup-form" class="auth-form">
+            <div class="auth-field">
+              <label for="signup-name">Full Name</label>
+
+              <input
+                id="signup-name"
+                name="fullName"
+                type="text"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                minlength="2"
+                maxlength="100"
+                required
+              >
+            </div>
+
+            <div class="auth-field">
+              <label for="signup-email">Email Address</label>
+
+              <input
+                id="signup-email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              >
+            </div>
+
+            <div class="auth-field">
+              <label for="signup-phone">Phone Number</label>
+
+              <input
+                id="signup-phone"
+                name="phone"
+                type="tel"
+                placeholder="Enter your phone number"
+                autocomplete="tel"
+                required
+              >
+            </div>
+
+            <div class="auth-field">
+              <label for="signup-password">Password</label>
+
+              <input
+                id="signup-password"
+                name="password"
+                type="password"
+                placeholder="At least 8 characters"
+                minlength="8"
+                autocomplete="new-password"
+                required
+              >
+            </div>
+
+            <div class="auth-field">
+              <label for="signup-confirm-password">
+                Confirm Password
+              </label>
+
+              <input
+                id="signup-confirm-password"
+                name="confirmPassword"
+                type="password"
+                placeholder="Re-enter your password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+              >
+            </div>
+
+            <label class="auth-terms" for="signup-terms">
+              <input id="signup-terms" type="checkbox" required>
+
+              <span>
+                I confirm that the information I provided is accurate
+                and that I am creating a patient account.
+              </span>
+            </label>
+
+            <button
+              class="auth-submit"
+              id="signup-button"
+              type="submit"
+            >
+              Create Patient Account
+            </button>
+
+            <p
+              id="signup-message"
+              class="auth-message"
+              aria-live="polite"
+              role="status"
+            ></p>
+          </form>
+
+          <div class="auth-divider">ALREADY REGISTERED?</div>
+
+          <p class="auth-switch">
+            Already have an account?
+
+            <a href="#login" id="show-login" class="auth-link">
+              Sign In
+            </a>
+          </p>
+
+          <div class="auth-security-note">
+            <strong>Patient registration</strong>
+
+            <p>
+              Public registration creates patient accounts only.
+              Staff and Admin accounts must be provisioned through
+              an authorized process.
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Authentication logic -->
+  <script src="./js/auth.js"></script>
+</body>
+</html>

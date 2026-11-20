@@ -1,0 +1,330 @@
+/* =========================================
+   CAREPOINT — PATIENT DASHBOARD
+   Separate stylesheet; keeps style.css safe
+========================================= */
+
+.dashboard-layout {
+  min-height: 100vh;
+  background: #f4f7fb;
+  color: #172033;
+}
+
+.dashboard-layout .sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 255px;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  background: #111c31;
+  color: #fff;
+  z-index: 10;
+}
+
+.dashboard-layout .sidebar-brand {
+  padding: 0 5px;
+  margin-bottom: 45px;
+}
+
+.dashboard-layout .sidebar-brand h2 {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.dashboard-layout .sidebar-brand p {
+  margin-top: 6px;
+  color: #9eacc2;
+  font-size: 11px;
+}
+
+.dashboard-layout .sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dashboard-layout .sidebar nav a {
+  display: block;
+  padding: 14px;
+  border-radius: 10px;
+  color: #b5bfd0;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background .2s ease, color .2s ease;
+}
+
+.dashboard-layout .sidebar nav a:hover,
+.dashboard-layout .sidebar nav a.active {
+  background: #263b5e;
+  color: #fff;
+}
+
+.dashboard-layout .sidebar nav a.active {
+  box-shadow: inset 3px 0 #4c8dff;
+}
+
+.dashboard-layout #logout-button {
+  margin-top: auto;
+  padding: 13px;
+  border: 1px solid #39465c;
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.dashboard-layout #logout-button:hover {
+  background: #263b5e;
+}
+
+.dashboard-layout #logout-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.dashboard-layout .dashboard-main {
+  min-height: 100vh;
+  margin-left: 255px;
+  padding: 40px;
+  max-width: 1800px;
+}
+
+.dashboard-layout .dashboard-header {
+  margin-bottom: 30px;
+}
+
+.dashboard-layout .dashboard-header > div > p:first-child {
+  margin-bottom: 10px;
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.dashboard-layout .dashboard-header h1 {
+  margin-bottom: 10px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.3;
+}
+
+.dashboard-layout .dashboard-header h1 span {
+  color: #2563eb;
+}
+
+.dashboard-layout .dashboard-header > div > p:last-child {
+  color: #788398;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.dashboard-layout .auth-message {
+  margin: 0 0 25px;
+  padding: 12px 15px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.dashboard-layout .auth-message:empty {
+  display: none;
+}
+
+.dashboard-layout .auth-message.success {
+  border: 1px solid #b7ebd0;
+  background: #edfbf3;
+  color: #128557;
+}
+
+.dashboard-layout .auth-message.error {
+  border: 1px solid #fecaca;
+  background: #fff1f2;
+  color: #b42318;
+}
+
+.dashboard-layout .dashboard-section {
+  margin-bottom: 28px;
+  scroll-margin-top: 25px;
+}
+
+.dashboard-layout .dashboard-section > h2 {
+  margin-bottom: 18px;
+  color: #172033;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.dashboard-layout .dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dashboard-layout .dashboard-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: 25px;
+  border: 1px solid #e6ebf2;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(30, 50, 80, .035);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.dashboard-layout .dashboard-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(30, 50, 80, .07);
+}
+
+.dashboard-layout .dashboard-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: #3478f6;
+  content: "";
+}
+
+.dashboard-layout .dashboard-card:nth-child(2)::before {
+  background: #f2a93b;
+}
+
+.dashboard-layout .dashboard-card:nth-child(3)::before {
+  background: #20b981;
+}
+
+.dashboard-layout .dashboard-card h3 {
+  margin-bottom: 18px;
+  color: #788398;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dashboard-layout .dashboard-card p {
+  color: #172033;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -.8px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-layout #appointments,
+.dashboard-layout #queue {
+  padding: 26px;
+  border: 1px solid #e6ebf2;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(30, 50, 80, .035);
+}
+
+.dashboard-layout #appointments > h2,
+.dashboard-layout #queue > h2 {
+  margin-bottom: 12px;
+}
+
+.dashboard-layout #appointments > p,
+.dashboard-layout #queue > p {
+  color: #788398;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.dashboard-layout #appointment-placeholder {
+  margin-top: 20px;
+  padding: 13px 17px;
+  border: 1px solid #dce9ff;
+  border-radius: 9px;
+  background: #f1f6ff;
+  color: #2456ad;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dashboard-layout #appointment-placeholder:disabled {
+  opacity: .75;
+  cursor: not-allowed;
+}
+
+.dashboard-layout .sidebar nav a:focus-visible,
+.dashboard-layout #logout-button:focus-visible,
+.dashboard-layout #appointment-placeholder:focus-visible {
+  outline: 3px solid #80b3ff;
+  outline-offset: 3px;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .dashboard-layout .dashboard-main {
+    padding: 30px 24px;
+  }
+
+  .dashboard-layout .dashboard-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-layout .dashboard-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .dashboard-layout .sidebar {
+    position: relative;
+    width: 100%;
+    padding: 22px;
+  }
+
+  .dashboard-layout .sidebar-brand {
+    margin-bottom: 22px;
+  }
+
+  .dashboard-layout .sidebar nav {
+    gap: 6px;
+  }
+
+  .dashboard-layout .sidebar nav a {
+    padding: 12px;
+  }
+
+  .dashboard-layout #logout-button {
+    margin-top: 20px;
+  }
+
+  .dashboard-layout .dashboard-main {
+    margin-left: 0;
+    padding: 26px 17px;
+  }
+
+  .dashboard-layout .dashboard-header h1 {
+    font-size: 25px;
+  }
+
+  .dashboard-layout .dashboard-cards {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .dashboard-layout .dashboard-card:last-child {
+    grid-column: auto;
+  }
+
+  .dashboard-layout .dashboard-card {
+    padding: 22px;
+  }
+
+  .dashboard-layout #appointments,
+  .dashboard-layout #queue {
+    padding: 20px;
+  }
+}

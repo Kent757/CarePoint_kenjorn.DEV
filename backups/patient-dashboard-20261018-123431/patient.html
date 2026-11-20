@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarePoint | Patient Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/patient.css">
+  <script src="/js/patient.js" defer></script>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>CarePoint</h2>
+        <p>Patient Portal</p>
+      </div>
+
+      <nav>
+        <a href="#overview" class="active">Overview</a>
+        <a href="#appointments">My Appointments</a>
+        <a href="#queue">Queue Status</a>
+      </nav>
+
+      <button id="logout-button" type="button">Sign Out</button>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <div>
+          <p>Patient Portal</p>
+          <h1>Welcome, <span id="patient-name">Patient</span>!</h1>
+          <p>Manage your clinic visits in one place.</p>
+        </div>
+      </header>
+
+      <div id="dashboard-message" class="auth-message" role="status"></div>
+
+      <section id="overview" class="dashboard-section">
+        <h2>My Overview</h2>
+
+        <div class="dashboard-cards">
+          <article class="dashboard-card">
+            <h3>My Appointments</h3>
+            <p id="appointment-count">0</p>
+          </article>
+
+          <article class="dashboard-card">
+            <h3>Queue Number</h3>
+            <p id="queue-number">—</p>
+          </article>
+
+          <article class="dashboard-card">
+            <h3>Queue Status</h3>
+            <p id="queue-status">No active queue</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="appointments" class="dashboard-section">
+        <h2>My Appointments</h2>
+        <p>Appointment booking will be available after we connect the appointment API.</p>
+        <button id="appointment-placeholder" type="button" disabled>
+          Appointment Booking — Coming Soon
+        </button>
+      </section>
+
+      <section id="queue" class="dashboard-section">
+        <h2>My Queue Status</h2>
+        <p id="queue-message">
+          Your personal queue information will appear here when the patient API is connected.
+        </p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

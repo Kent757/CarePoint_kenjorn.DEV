@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c36">
+  <title>CarePoint | Patient Portal</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Base & Redesigned Patient Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/patient.css">
+  <link rel="stylesheet" href="/css/info-modal.css">
+
+  <!-- Lucide Icons (Local offline copy) -->
+  <script src="/js/lucide.min.js"></script>
+</head>
+<body class="patient-body">
+  <div class="patient-layout" id="patient-layout">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="patient-sidebar" id="patient-sidebar">
+      
+      <!-- Brand Header -->
+      <div class="patient-sidebar-brand">
+        <div class="brand-shield-icon" aria-hidden="true">
+          <i data-lucide="shield-plus"></i>
+        </div>
+        <div class="brand-text">
+          <h2>CarePoint</h2>
+          <p>Patient Portal</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="patient-sidebar-nav" aria-label="Main Navigation">
+        
+        <p class="nav-group-label">PATIENT SERVICES</p>
+
+        <a class="patient-nav-item active" href="#overview" data-view="overview" id="nav-overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </a>
+
+        <a class="patient-nav-item" href="#appointments" data-view="appointments" id="nav-appointments">
+          <i data-lucide="calendar-days"></i>
+          <span>My Appointments</span>
+        </a>
+
+        <a class="patient-nav-item" href="#queue" data-view="queue" id="nav-queue">
+          <i data-lucide="list-ordered"></i>
+          <span>Queue Status</span>
+        </a>
+
+        <p class="nav-group-label" style="margin-top: 18px;">INFORMATION & SUPPORT</p>
+
+        <a class="patient-nav-item" href="#policy" data-open-modal="policy">
+          <i data-lucide="file-text"></i>
+          <span>Clinic Policy</span>
+        </a>
+
+        <a class="patient-nav-item" href="#privacy" data-open-modal="privacy">
+          <i data-lucide="shield-check"></i>
+          <span>Privacy Policy</span>
+        </a>
+
+        <a class="patient-nav-item" href="#help" data-open-modal="help">
+          <i data-lucide="help-circle"></i>
+          <span>Help & FAQs</span>
+        </a>
+
+        <a class="patient-nav-item" href="#info" data-open-modal="info">
+          <i data-lucide="info"></i>
+          <span>System Info</span>
+        </a>
+
+      </nav>
+
+      <!-- Sidebar Bottom Profile & Logout -->
+      <div class="patient-sidebar-footer">
+        <div class="sidebar-profile-card">
+          <div class="profile-avatar-circle" id="sidebar-avatar-initial">P</div>
+          <div class="profile-info">
+            <p class="profile-name" id="sidebar-patient-name">Patient</p>
+            <p class="profile-role">Patient Account</p>
+          </div>
+        </div>
+
+        <button id="logout-button" class="sidebar-logout-btn" type="button" title="Sign out of CarePoint">
+          <i data-lucide="log-out"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="patient-main">
+
+      <!-- TOPBAR -->
+      <header class="patient-topbar">
+        <div class="topbar-left">
+          <button class="topbar-menu-toggle" id="btn-toggle-sidebar" type="button" aria-label="Toggle navigation menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <h1 class="topbar-title" id="topbar-page-title">Patient Portal</h1>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Profile Badge -->
+          <div class="topbar-user-dropdown" id="topbar-profile-pill">
+            <div class="topbar-avatar-tiny" id="topbar-avatar-initial">P</div>
+            <span class="topbar-username" id="topbar-patient-name">Patient</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA -->
+      <div class="patient-content-area">
+
+        <!-- Global Toast Alert -->
+        <div id="patient-toast-message" class="patient-toast-message" role="alert" aria-live="polite"></div>
+
+        <!-- ==================================================================
+             VIEW 1: OVERVIEW (Patient Dashboard Overview)
+             ================================================================== -->
+        <section id="view-overview" class="tab-view active" aria-labelledby="topbar-page-title">
+
+          <!-- Welcome Banner -->
+          <div class="patient-hero-banner">
+            <div class="hero-banner-content">
+              <h2 class="hero-banner-title">
+                Welcome back, <span id="banner-patient-name">Patient</span>! 👋
+              </h2>
+              <p class="hero-banner-subtitle">
+                Manage your clinic visits, book consultation appointments, and track your priority queue in real time.
+              </p>
+              <div class="hero-accent-line"></div>
+            </div>
+
+            <!-- Stylized Silhouette -->
+            <div class="hero-banner-graphic" aria-hidden="true">
+              <svg width="220" height="120" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="25" width="180" height="95" rx="6" fill="rgba(255, 255, 255, 0.12)" stroke="rgba(255, 255, 255, 0.28)" stroke-width="2"/>
+                <rect x="75" y="8" width="70" height="112" rx="4" fill="rgba(255, 255, 255, 0.18)" stroke="rgba(255, 255, 255, 0.35)" stroke-width="2"/>
+                <rect x="105" y="20" width="10" height="26" rx="2" fill="#38bdf8"/>
+                <rect x="97" y="28" width="26" height="10" rx="2" fill="#38bdf8"/>
+                <rect x="85" y="55" width="16" height="16" rx="2" fill="rgba(255, 255, 255, 0.4)"/>
+                <rect x="119" y="55" width="16" height="16" rx="2" fill="rgba(255, 255, 255, 0.4)"/>
+                <rect x="85" y="80" width="16" height="16" rx="2" fill="rgba(255, 255, 255, 0.4)"/>
+                <rect x="119" y="80" width="16" height="16" rx="2" fill="rgba(255, 255, 255, 0.4)"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 4 Patient Statistics Cards -->
+          <div class="patient-stats-grid">
+            
+            <!-- Card 1: My Appointments -->
+            <article class="patient-stat-card card-appointments">
+              <div class="stat-icon-box">
+                <i data-lucide="calendar-days"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">My Appointments</div>
+                <div class="stat-card-value" id="stat-total-appointments">—</div>
+                <div class="stat-card-sub">Total booked visits</div>
+              </div>
+            </article>
+
+            <!-- Card 2: Pending Requests -->
+            <article class="patient-stat-card card-pending">
+              <div class="stat-icon-box">
+                <i data-lucide="clock"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Pending Requests</div>
+                <div class="stat-card-value" id="stat-pending-appointments">—</div>
+                <div class="stat-card-sub">Awaiting clinic review</div>
+              </div>
+            </article>
+
+            <!-- Card 3: Upcoming Visit -->
+            <article class="patient-stat-card card-upcoming">
+              <div class="stat-icon-box">
+                <i data-lucide="calendar-check"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Upcoming Visit</div>
+                <div class="stat-card-value" id="stat-upcoming-date" style="font-size: 19px; line-height: 1.25;">—</div>
+                <div class="stat-card-sub" id="stat-upcoming-sub">Next scheduled visit</div>
+              </div>
+            </article>
+
+            <!-- Card 4: Queue Status -->
+            <article class="patient-stat-card card-queue">
+              <div class="stat-icon-box">
+                <i data-lucide="list-ordered"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Queue Status</div>
+                <div class="stat-card-value" id="stat-queue-ticket" style="font-size: 20px;">—</div>
+                <div class="stat-card-sub" id="stat-queue-sub">Today's queue ticket</div>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Overview Main Grid (Upcoming Visit & Quick Actions) -->
+          <div class="patient-overview-grid">
+            
+            <!-- Left: Upcoming Appointment Feature Card -->
+            <div class="patient-card">
+              <div class="card-header-row">
+                <div class="card-header-title-wrap">
+                  <div class="card-header-icon">
+                    <i data-lucide="calendar-check"></i>
+                  </div>
+                  <div>
+                    <h3 class="card-header-title">Upcoming Appointment</h3>
+                  </div>
+                </div>
+
+                <button class="card-action-btn-pill" type="button" data-navigate="appointments">
+                  <span>View All</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+
+              <!-- Dynamic Upcoming Box or Empty State -->
+              <div id="overview-upcoming-container">
+                <div class="patient-empty-state" style="padding: 30px 10px;">
+                  <div class="empty-icon-circle">
+                    <i data-lucide="calendar"></i>
+                  </div>
+                  <h4 class="empty-title">No upcoming appointments</h4>
+                  <p class="empty-desc">You do not have any upcoming visits scheduled. Book an appointment anytime.</p>
+                  <button class="btn-primary" type="button" data-action="book-appointment" style="margin-top: 14px;">
+                    <i data-lucide="plus"></i>
+                    <span>Book an Appointment</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Quick Actions Card -->
+            <div class="patient-card">
+              <div class="card-header-row" style="margin-bottom: 14px;">
+                <div class="card-header-title-wrap">
+                  <div class="card-header-icon" style="background: #eef2ff; color: #4f46e5;">
+                    <i data-lucide="zap"></i>
+                  </div>
+                  <div>
+                    <h3 class="card-header-title">Quick Actions</h3>
+                  </div>
+                </div>
+              </div>
+
+              <div class="quick-action-items">
+                
+                <button class="quick-action-row-btn" type="button" data-action="book-appointment">
+                  <div class="quick-row-icon" style="background: #2563eb;">
+                    <i data-lucide="calendar-plus"></i>
+                  </div>
+                  <span>Book New Appointment</span>
+                </button>
+
+                <button class="quick-action-row-btn" type="button" data-navigate="appointments">
+                  <div class="quick-row-icon" style="background: #16a34a;">
+                    <i data-lucide="calendar-days"></i>
+                  </div>
+                  <span>View My Appointments</span>
+                </button>
+
+                <button class="quick-action-row-btn" type="button" data-navigate="queue">
+                  <div class="quick-row-icon" style="background: #8b5cf6;">
+                    <i data-lucide="list-ordered"></i>
+                  </div>
+                  <span>Check Today's Queue Status</span>
+                </button>
+
+                <button class="quick-action-row-btn" type="button" data-open-modal="help">
+                  <div class="quick-row-icon" style="background: #0ea5e9;">
+                    <i data-lucide="help-circle"></i>
+                  </div>
+                  <span>Help & Clinic Policy</span>
+                </button>
+
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             VIEW 2: MY APPOINTMENTS (Dedicated Page)
+             ================================================================== -->
+        <section id="view-appointments" class="tab-view" aria-labelledby="appointments-heading">
+          
+          <div class="page-header-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px;">
+            <div>
+              <h2 id="appointments-heading" style="font-size: 22px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;">My Clinic Appointments</h2>
+              <p style="font-size: 13.5px; color: #64748b; margin: 0;">Schedule new visits and monitor the status of your clinic appointments.</p>
+            </div>
+            <button class="btn-primary" id="btn-toggle-booking-form" type="button">
+              <i data-lucide="plus"></i>
+              <span>Book Appointment</span>
+            </button>
+          </div>
+
+          <!-- Appointment Booking Card -->
+          <div class="booking-form-card" id="booking-form-card">
+            <div class="card-header-row" style="margin-bottom: 16px;">
+              <div class="card-header-title-wrap">
+                <div class="card-header-icon">
+                  <i data-lucide="calendar-plus"></i>
+                </div>
+                <div>
+                  <h3 class="card-header-title">Request an Appointment</h3>
+                </div>
+              </div>
+            </div>
+
+            <div id="appointment-form-message" class="patient-toast-message" role="alert" aria-live="polite"></div>
+
+            <form id="appointment-form">
+              <div class="booking-form-grid">
+                
+                <div class="form-group">
+                  <label for="appointment-date">Preferred Date & Time *</label>
+                  <input type="datetime-local" id="appointment-date" name="appointmentDate" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="appointment-reason">Reason for Consultation *</label>
+                  <textarea id="appointment-reason" name="reason" class="form-textarea" placeholder="Briefly describe the reason for your clinic visit" maxlength="500" required></textarea>
+                </div>
+
+                <div class="form-group">
+                  <button id="appointment-submit" class="btn-primary" type="submit">
+                    <span>Submit Request</span>
+                  </button>
+                </div>
+
+              </div>
+            </form>
+          </div>
+
+          <!-- Appointments History Card -->
+          <div class="patient-card">
+            
+            <div class="card-header-row" style="margin-bottom: 16px;">
+              <div class="card-header-title-wrap">
+                <div class="card-header-icon" style="background: #eff6ff; color: #2563eb;">
+                  <i data-lucide="clipboard-list"></i>
+                </div>
+                <div>
+                  <h3 class="card-header-title">Appointment History</h3>
+                </div>
+              </div>
+
+              <!-- Filter Toolbar -->
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <select id="appointment-filter-select" class="form-input" style="height: 38px; padding: 0 12px; font-size: 13px; font-weight: 500; cursor: pointer;">
+                  <option value="All">All Appointments</option>
+                  <option value="Pending">Pending Review</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+
+                <button class="btn-secondary" id="btn-refresh-appointments" type="button" style="height: 38px; padding: 0 12px;">
+                  <i data-lucide="refresh-cw"></i>
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Appointments Table Container -->
+            <div class="patient-table-container">
+              <table class="patient-data-table">
+                <thead>
+                  <tr>
+                    <th>Scheduled Date & Time</th>
+                    <th>Reason for Visit</th>
+                    <th>Status</th>
+                    <th>Submitted On</th>
+                    <th style="width: 140px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="patient-appointments-table-body">
+                  <tr>
+                    <td colspan="5" class="empty-state" style="text-align: center; padding: 36px;">
+                      Loading your appointments...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             VIEW 3: QUEUE STATUS (Dedicated Page)
+             ================================================================== -->
+        <section id="view-queue" class="tab-view" aria-labelledby="queue-heading">
+          
+          <div class="page-header-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px;">
+            <div>
+              <h2 id="queue-heading" style="font-size: 22px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;">My Live Queue Status</h2>
+              <p style="font-size: 13.5px; color: #64748b; margin: 0;">Track your queue number, real-time position, and consultation room call.</p>
+            </div>
+            <button class="btn-secondary" id="btn-refresh-queue-view" type="button">
+              <i data-lucide="refresh-cw"></i>
+              <span>Refresh Queue</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Live Ticket or Empty State Container -->
+          <div id="patient-live-queue-view-container">
+            <!-- Rendered dynamically by patient.js -->
+            <div class="patient-card" style="text-align: center; padding: 40px;">
+              <p style="color: #64748b;">Checking live queue information...</p>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Patient Portal Controller -->
+  <script src="/js/patient.js"></script>
+  <script src="/js/info-modal.js"></script>
+</body>
+</html>

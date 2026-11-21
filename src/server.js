@@ -22,6 +22,9 @@ const staffRoutes = require("./routes/staffRoutes");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Trust the Render reverse-proxy so secure cookies work over HTTPS
+app.set("trust proxy", 1);
+
 if (!process.env.SESSION_SECRET) {
   throw new Error("SESSION_SECRET is missing from .env");
 }

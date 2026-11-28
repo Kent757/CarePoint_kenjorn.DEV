@@ -168,8 +168,8 @@ function navigateToView(viewId) {
     targetView.classList.add("active");
   }
 
-  // 2. Update active navigation sidebar item
-  document.querySelectorAll(".patient-nav-item").forEach((link) => {
+  // 2. Update active navigation sidebar & mobile bottom bar item
+  document.querySelectorAll(".patient-nav-item, .patient-bottom-nav-item").forEach((link) => {
     if (link.dataset.view === viewId) {
       link.classList.add("active");
     } else {
@@ -204,8 +204,8 @@ function navigateToView(viewId) {
   renderIcons();
 }
 
-// Attach event listeners for all navigation links
-document.querySelectorAll(".patient-nav-item").forEach((link) => {
+// Attach event listeners for all navigation links (desktop sidebar & mobile bottom bar)
+document.querySelectorAll(".patient-nav-item, .patient-bottom-nav-item").forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
     const view = link.dataset.view;

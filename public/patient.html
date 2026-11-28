@@ -157,6 +157,37 @@
             </div>
           </div>
 
+          <!-- GCash-Style Mobile Quick Actions Grid -->
+          <div class="patient-mobile-quick-grid" aria-label="Quick Services">
+            <button class="mobile-quick-btn" type="button" data-action="book-appointment">
+              <div class="quick-btn-icon icon-blue">
+                <i data-lucide="calendar-plus"></i>
+              </div>
+              <span class="quick-btn-label">Book Visit</span>
+            </button>
+
+            <button class="mobile-quick-btn" type="button" data-navigate="queue">
+              <div class="quick-btn-icon icon-emerald">
+                <i data-lucide="ticket"></i>
+              </div>
+              <span class="quick-btn-label">My Ticket</span>
+            </button>
+
+            <button class="mobile-quick-btn" type="button" data-navigate="appointments">
+              <div class="quick-btn-icon icon-purple">
+                <i data-lucide="calendar-check-2"></i>
+              </div>
+              <span class="quick-btn-label">My Visits</span>
+            </button>
+
+            <button class="mobile-quick-btn" type="button" data-open-modal="help">
+              <div class="quick-btn-icon icon-sky">
+                <i data-lucide="help-circle"></i>
+              </div>
+              <span class="quick-btn-label">Clinic Help</span>
+            </button>
+          </div>
+
           <!-- 4 Patient Statistics Cards -->
           <div class="patient-stats-grid">
             
@@ -436,6 +467,36 @@
       </div>
 
     </main>
+
+    <!-- ==================== MOBILE GCASH-STYLE BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="patient-bottom-nav" aria-label="Mobile Navigation">
+      <a class="patient-bottom-nav-item active" href="#overview" data-view="overview" id="bottom-nav-overview">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Home</span>
+      </a>
+
+      <a class="patient-bottom-nav-item" href="#appointments" data-view="appointments" id="bottom-nav-appointments">
+        <i data-lucide="calendar-days"></i>
+        <span>Visits</span>
+      </a>
+
+      <button class="patient-bottom-nav-fab" type="button" data-action="book-appointment" aria-label="Book new appointment">
+        <div class="fab-circle">
+          <i data-lucide="plus"></i>
+        </div>
+        <span>Book</span>
+      </button>
+
+      <a class="patient-bottom-nav-item" href="#queue" data-view="queue" id="bottom-nav-queue">
+        <i data-lucide="list-ordered"></i>
+        <span>Queue</span>
+      </a>
+
+      <a class="patient-bottom-nav-item" href="#help" data-open-modal="help" id="bottom-nav-help">
+        <i data-lucide="help-circle"></i>
+        <span>Help</span>
+      </a>
+    </nav>
 
   </div>
 

@@ -1108,26 +1108,324 @@ body.patient-body {
   }
 }
 
+/* ========================================================
+   GCASH / FLUTTER MOBILE APP ADAPTATIONS (Patient Portal)
+   Desktop views remain 100% standard dashboard.
+======================================================== */
+
+/* Hidden on desktop */
+.patient-mobile-quick-grid,
+.patient-bottom-nav {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  /* Hide desktop sidebar on mobile */
   .patient-sidebar {
-    transform: translateX(-100%);
-  }
-  .patient-layout.mobile-sidebar-open .patient-sidebar {
-    transform: translateX(0);
+    display: none !important;
   }
   .patient-main {
-    margin-left: 0;
+    margin-left: 0 !important;
+    width: 100% !important;
   }
+
+  /* Mobile Top App Bar (Native App Header) */
+  .patient-topbar {
+    height: 60px;
+    padding: 0 16px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .topbar-menu-toggle {
+    display: none; /* Bottom nav handles all navigation */
+  }
+  .topbar-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: #0f172a;
+  }
+  .topbar-username {
+    display: none; /* Keep header clean: show only avatar pill on mobile */
+  }
+  .topbar-avatar-tiny {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
+
+  /* Content area with generous thumb breathing room */
+  .patient-content-area {
+    padding: 14px 14px 92px 14px;
+  }
+
+  /* Mobile Hero Banner */
   .patient-hero-banner {
-    padding: 24px 20px;
+    padding: 22px 18px;
+    border-radius: 20px;
+    background: linear-gradient(140deg, #0b1f54 0%, #173fa8 60%, #1d4ed8 100%);
+    box-shadow: 0 10px 25px -4px rgba(29, 78, 216, 0.35);
+    margin-bottom: 16px;
+  }
+  .hero-banner-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+  }
+  .hero-banner-subtitle {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    margin-top: 6px;
   }
   .hero-banner-graphic {
     display: none;
   }
-  .patient-stats-grid {
-    grid-template-columns: 1fr;
+
+  /* GCash 4-Icon Quick Actions Grid */
+  .patient-mobile-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 16px 10px;
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.06);
   }
-  .patient-content-area {
-    padding: 16px;
+  .mobile-quick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 4px 2px;
+    border-radius: 12px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s ease;
+  }
+  .mobile-quick-btn:active .quick-btn-icon {
+    transform: scale(0.88);
+  }
+  .quick-btn-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .quick-btn-icon i,
+  .quick-btn-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.2;
+  }
+  .quick-btn-icon.icon-blue {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .quick-btn-icon.icon-emerald {
+    background: #ecfdf5;
+    color: #059669;
+  }
+  .quick-btn-icon.icon-purple {
+    background: #faf5ff;
+    color: #7c3aed;
+  }
+  .quick-btn-icon.icon-sky {
+    background: #f0f9ff;
+    color: #0284c7;
+  }
+  .quick-btn-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* 4 Stats Cards on Mobile */
+  .patient-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .patient-stat-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .stat-card-value {
+    font-size: 22px;
+  }
+  .stat-card-label {
+    font-size: 11px;
+  }
+  .stat-card-sub {
+    font-size: 10.5px;
+  }
+
+  /* Digital Ticket Card (Boarding Pass feel) */
+  .live-ticket-card {
+    padding: 24px 18px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px -4px rgba(37, 99, 235, 0.4);
+    background: linear-gradient(145deg, #1d4ed8 0%, #2563eb 100%);
+  }
+  .live-ticket-number {
+    font-size: 42px;
+    letter-spacing: -1px;
+  }
+  .live-ticket-meta {
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.28);
+  }
+
+  /* Booking Form Card */
+  .patient-card {
+    border-radius: 20px;
+    padding: 22px 18px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  .booking-form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .patient-form-group input,
+  .patient-form-group select,
+  .patient-form-group textarea {
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .btn-primary {
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Tables horizontal scroll wrapper */
+  .patient-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+  }
+
+  /* Fixed Bottom Navigation Bar (GCash & Flutter Style) */
+  .patient-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.07);
+    z-index: 999;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .patient-bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: 1;
+    height: 100%;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 10.5px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .patient-bottom-nav-item i,
+  .patient-bottom-nav-item svg {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+  .patient-bottom-nav-item:active {
+    transform: scale(0.9);
+  }
+  .patient-bottom-nav-item.active {
+    color: #2563eb;
+    font-weight: 700;
+  }
+  .patient-bottom-nav-item.active i,
+  .patient-bottom-nav-item.active svg {
+    color: #2563eb;
+    transform: translateY(-2px);
+  }
+  .patient-bottom-nav-item.active::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #2563eb;
+  }
+
+  /* Center Elevated FAB (Plus / Book) */
+  .patient-bottom-nav-fab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    top: -14px;
+    flex: 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fab-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 18px -2px rgba(37, 99, 235, 0.45);
+    border: 3px solid #ffffff;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .fab-circle i,
+  .fab-circle svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2.5;
+  }
+  .patient-bottom-nav-fab:active .fab-circle {
+    transform: scale(0.9);
+  }
+  .patient-bottom-nav-fab span {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #2563eb;
+    margin-top: 2px;
   }
 }

@@ -36,16 +36,22 @@ if (!process.env.MONGODB_URI) {
 // ─── Security Headers ────────────────────────────────────────────────────────
 app.use(
   helmet({
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-        imgSrc: ["'self'", "data:"],
-        connectSrc: ["'self'"],
+        scriptSrc: ["'self'", "https://accounts.google.com/gsi/client"],
+        styleSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          "https://fonts.googleapis.com",
+          "https://accounts.google.com/gsi/style"
+        ],
+        imgSrc: ["'self'", "data:", "https://lh3.googleusercontent.com"],
+        connectSrc: ["'self'", "https://accounts.google.com/gsi/"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         objectSrc: ["'none'"],
-        frameSrc: ["'none'"]
+        frameSrc: ["'self'", "https://accounts.google.com/"]
       }
     }
   })

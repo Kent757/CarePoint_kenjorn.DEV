@@ -19,6 +19,9 @@
   <!-- Core Styles -->
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/info-modal.css">
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
 <body>
@@ -196,6 +199,12 @@
               aria-live="polite"
               role="status"
             ></p>
+
+            <div class="auth-divider"><span>OR CONTINUE WITH</span></div>
+
+            <div class="google-auth-box">
+              <div id="google-login-btn" class="g-signin-target"></div>
+            </div>
           </form>
 
           <div class="auth-divider">NEW TO CAREPOINT?</div>
@@ -373,6 +382,12 @@
               aria-live="polite"
               role="status"
             ></p>
+
+            <div class="auth-divider"><span>OR REGISTER WITH</span></div>
+
+            <div class="google-auth-box">
+              <div id="google-signup-btn" class="g-signin-target"></div>
+            </div>
           </form>
 
           <div class="auth-divider">ALREADY REGISTERED?</div>

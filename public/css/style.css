@@ -1057,6 +1057,21 @@ footer {
   background: #e2e8f0;
 }
 
+.google-auth-box {
+  width: 100%;
+  margin: 4px 0 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.google-auth-box .g-signin-target {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
 .auth-switch {
   text-align: center;
   color: #64748b;

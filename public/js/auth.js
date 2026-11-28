@@ -35,6 +35,7 @@ function showLogin() {
   if (signupView) signupView.classList.add("auth-hidden");
 
   clearMessages();
+  setTimeout(() => renderGoogleButton("google-login-btn"), 50);
 }
 
 function showSignup() {
@@ -42,6 +43,7 @@ function showSignup() {
   if (loginView) loginView.classList.add("auth-hidden");
 
   clearMessages();
+  setTimeout(() => renderGoogleButton("google-signup-btn"), 50);
 }
 
 // Switch between login and signup.
@@ -331,3 +333,132 @@ async function checkExistingSession() {
 }
 
 checkExistingSession();
+
+// ==================== GOOGLE SIGN-IN ====================
+
+let googleClientId =
+  "780113516506-j3rcp9ig6amovmmbfoikjkvb2gko5v79.apps.googleusercontent.com";
+
+async function fetchGoogleClientId() {
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/google-config`, {
+      headers: { Accept: "application/json" }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.clientId) {
+        googleClientId = data.clientId;
+      }
+    }
+  } catch (err) {
+    console.warn("Could not fetch remote Google Client ID:", err.message);
+  }
+}
+
+async function handleGoogleCredentialResponse(response) {
+  if (!response || !response.credential) {
+    showMessage(loginMessage, "Google Sign-In was cancelled or failed.", "error");
+    return;
+  }
+
+  clearMessages();
+  showMessage(loginMessage, "Verifying Google Account...", "success");
+  showMessage(signupMessage, "Verifying Google Account...", "success");
+
+  try {
+    const result = await sendRequest("/api/auth/google", {
+      credential: response.credential
+    });
+
+    const role = result.data?.role;
+    const destinations = {
+      Admin: "/admin.html",
+      Staff: "/staff.html",
+      Patient: "/patient.html"
+    };
+
+    if (!destinations[role]) {
+      throw new Error(
+        "Your account role is missing or not recognized. Please contact the administrator."
+      );
+    }
+
+    showMessage(
+      loginMessage,
+      "Google Sign-In successful! Redirecting...",
+      "success"
+    );
+    showMessage(
+      signupMessage,
+      "Google Sign-In successful! Redirecting...",
+      "success"
+    );
+
+    window.location.assign(destinations[role]);
+  } catch (error) {
+    showMessage(
+      loginMessage,
+      error.message || "Google Sign-In failed. Please try again.",
+      "error"
+    );
+    showMessage(
+      signupMessage,
+      error.message || "Google Sign-In failed. Please try again.",
+      "error"
+    );
+  }
+}
+
+function renderGoogleButton(containerId) {
+  const container = document.getElementById(containerId);
+  if (
+    !container ||
+    typeof google === "undefined" ||
+    !google.accounts ||
+    !google.accounts.id
+  ) {
+    return;
+  }
+
+  container.innerHTML = "";
+
+  google.accounts.id.renderButton(container, {
+    type: "standard",
+    theme: "outline",
+    size: "large",
+    text: containerId.includes("signup") ? "signup_with" : "signin_with",
+    shape: "rectangular",
+    logo_alignment: "left",
+    width: 320
+  });
+}
+
+function initGoogleSignIn() {
+  if (
+    typeof google === "undefined" ||
+    !google.accounts ||
+    !google.accounts.id
+  ) {
+    // Retry when Google client script has loaded
+    setTimeout(initGoogleSignIn, 200);
+    return;
+  }
+
+  try {
+    google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: handleGoogleCredentialResponse,
+      auto_select: false,
+      cancel_on_tap_outside: true
+    });
+
+    renderGoogleButton("google-login-btn");
+    renderGoogleButton("google-signup-btn");
+  } catch (err) {
+    console.error("Google accounts initialize error:", err.message);
+  }
+}
+
+fetchGoogleClientId().finally(() => {
+  initGoogleSignIn();
+});

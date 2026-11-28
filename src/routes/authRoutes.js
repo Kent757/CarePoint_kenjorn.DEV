@@ -1,10 +1,173 @@
 
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const Notification = require("../models/Notification");
 
 const router = express.Router();
+
+const GOOGLE_CLIENT_ID =
+  process.env.GOOGLE_CLIENT_ID ||
+  "780113516506-j3rcp9ig6amovmmbfoikjkvb2gko5v79.apps.googleusercontent.com";
+const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
+
+// GOOGLE CONFIG: Public client ID for Google Identity Services frontend
+router.get("/google-config", (req, res) => {
+  return res.json({
+    success: true,
+    clientId: GOOGLE_CLIENT_ID
+  });
+});
+
+// GOOGLE AUTH: Verify token from Google Identity Services and log in / auto-register
+router.post("/google", async (req, res) => {
+  try {
+    const { credential } = req.body;
+
+    if (!credential || typeof credential !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Missing Google authentication credential."
+      });
+    }
+
+    // Verify token with Google's API
+    let payload;
+    try {
+      const ticket = await googleClient.verifyIdToken({
+        idToken: credential,
+        audience: GOOGLE_CLIENT_ID
+      });
+      payload = ticket.getPayload();
+    } catch (verifyError) {
+      console.error("Google token verification failed:", verifyError.message);
+      return res.status(401).json({
+        success: false,
+        message: "Google verification failed. Token is invalid or expired."
+      });
+    }
+
+    if (!payload || !payload.email || !payload.email_verified) {
+      return res.status(400).json({
+        success: false,
+        message: "Your Google email could not be verified."
+      });
+    }
+
+    const normalizedEmail = payload.email.trim().toLowerCase();
+
+    // Find existing account by googleId OR email
+    let user = await User.findOne({
+      $or: [{ googleId: payload.sub }, { email: normalizedEmail }]
+    });
+
+    if (user) {
+      if (!user.isActive) {
+        return res.status(403).json({
+          success: false,
+          message: "Your account is disabled. Please contact the administrator."
+        });
+      }
+
+      // Link googleId or update avatar if newly signing in via Google
+      let needsSave = false;
+      if (!user.googleId) {
+        user.googleId = payload.sub;
+        needsSave = true;
+      }
+      if (!user.avatar && payload.picture) {
+        user.avatar = payload.picture;
+        needsSave = true;
+      }
+      if (needsSave) {
+        await user.save();
+      }
+    } else {
+      // New user registering via Google -> default role: Patient
+      user = await User.create({
+        fullName: payload.name || "Google User",
+        email: normalizedEmail,
+        googleId: payload.sub,
+        avatar: payload.picture || "",
+        role: "Patient"
+      });
+
+      try {
+        await Notification.create({
+          title: "👤 New Patient Registered (Google)",
+          message: `${user.fullName} registered using Google (${user.email}).`,
+          type: "patient",
+          link: "#overview"
+        });
+      } catch (notifErr) {
+        console.warn("Could not create register notification:", notifErr.message);
+      }
+    }
+
+    // Establish persistent session
+    req.session.regenerate((error) => {
+      if (error) {
+        console.error("Session regeneration error:", error.message);
+        return res.status(500).json({
+          success: false,
+          message: "Could not create login session."
+        });
+      }
+
+      req.session.userId = user._id.toString();
+
+      req.session.save((saveError) => {
+        if (saveError) {
+          console.error("Session save error:", saveError.message);
+          return res.status(500).json({
+            success: false,
+            message: "Could not save login session."
+          });
+        }
+
+        try {
+          const roleLabel =
+            user.role === "Admin"
+              ? "Administrator"
+              : user.role === "Staff"
+              ? "Staff Member"
+              : "Patient";
+          const timeStr = new Date().toLocaleTimeString(undefined, {
+            hour: "numeric",
+            minute: "2-digit"
+          });
+          Notification.create({
+            title: `🔐 ${roleLabel} Signed In (Google)`,
+            message: `${user.fullName} (${user.role}) logged in with Google at ${timeStr}.`,
+            type: "system",
+            link: user.role === "Staff" ? "#staff" : "#overview"
+          }).catch(() => {});
+        } catch (notifErr) {
+          console.warn("Could not log login notification:", notifErr.message);
+        }
+
+        return res.json({
+          success: true,
+          message: "Google sign-in successful.",
+          data: {
+            id: user._id,
+            fullName: user.fullName,
+            email: user.email,
+            role: user.role,
+            avatar: user.avatar
+          }
+        });
+      });
+    });
+  } catch (error) {
+    console.error("Google auth route error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error during Google sign-in."
+    });
+  }
+});
 
 // REGISTER: Create a patient account only
 router.post("/register", async (req, res) => {

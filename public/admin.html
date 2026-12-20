@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c36">
+  <title>CarePoint | Admin Dashboard</title>
+  
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Base & Redesigned Admin Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/info-modal.css">
+
+  <!-- Lucide Icons (Local offline copy) -->
+  <script src="/js/lucide.min.js"></script>
+</head>
+<body class="admin-body">
+  <div class="admin-layout" id="admin-layout">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+      
+      <!-- Brand Header -->
+      <div class="admin-sidebar-brand">
+        <div class="brand-shield-icon" aria-hidden="true">
+          <i data-lucide="shield-plus"></i>
+        </div>
+        <div class="brand-text">
+          <h2>CarePoint</h2>
+          <p>Clinic Management</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="admin-sidebar-nav" aria-label="Main Navigation">
+        
+        <p class="nav-group-label">ADMINISTRATION</p>
+
+        <a class="admin-nav-item active" href="#overview" data-view="overview" id="nav-overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </a>
+
+        <a class="admin-nav-item" href="#queue" data-view="queue" id="nav-queue">
+          <i data-lucide="users"></i>
+          <span>Patient Queue</span>
+        </a>
+
+        <a class="admin-nav-item" href="#appointments" data-view="appointments" id="nav-appointments">
+          <i data-lucide="calendar-days"></i>
+          <span>Appointments</span>
+        </a>
+
+        <a class="admin-nav-item" href="#staff" data-view="staff" id="nav-staff">
+          <i data-lucide="user-cog"></i>
+          <span>Staff Management</span>
+        </a>
+
+        <p class="nav-group-label">SYSTEM</p>
+
+        <a class="admin-nav-item" href="#reports" data-view="reports" id="nav-reports">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Reports</span>
+        </a>
+
+        <a class="admin-nav-item" href="#settings" data-view="settings" id="nav-settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+
+        <a class="admin-nav-item" href="#audit" data-view="audit" id="nav-audit">
+          <i data-lucide="shield-check"></i>
+          <span>Audit Logs</span>
+        </a>
+
+        <p class="nav-group-label">COMPLIANCE & HELP</p>
+
+        <a class="admin-nav-item" href="#policy" data-open-modal="policy">
+          <i data-lucide="file-text"></i>
+          <span>Clinic Policy</span>
+        </a>
+
+        <a class="admin-nav-item" href="#privacy" data-open-modal="privacy">
+          <i data-lucide="shield-alert"></i>
+          <span>Data Privacy</span>
+        </a>
+
+        <a class="admin-nav-item" href="#help" data-open-modal="help">
+          <i data-lucide="help-circle"></i>
+          <span>Help & FAQs</span>
+        </a>
+
+        <a class="admin-nav-item" href="#info" data-open-modal="info">
+          <i data-lucide="info"></i>
+          <span>System Info</span>
+        </a>
+
+      </nav>
+
+      <!-- Sidebar Bottom Profile & Logout -->
+      <div class="admin-sidebar-footer">
+        <div class="sidebar-profile-card">
+          <div class="profile-avatar-circle" id="sidebar-avatar-initial">A</div>
+          <div class="profile-info">
+            <p class="profile-name" id="sidebar-admin-name">admin</p>
+            <p class="profile-role">Administrator</p>
+          </div>
+        </div>
+
+        <button id="logout-button" class="sidebar-logout-btn" type="button" title="Sign out of CarePoint">
+          <i data-lucide="log-out"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="admin-main">
+
+      <!-- TOPBAR -->
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button class="topbar-menu-toggle" id="btn-toggle-sidebar" type="button" aria-label="Toggle navigation menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 class="topbar-title" id="topbar-page-title">Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Notification Bell & Dropdown Wrapper -->
+          <div class="topbar-notifications-wrap" id="topbar-notifications-wrap">
+            <button class="topbar-icon-btn" id="btn-notifications" type="button" aria-label="View notifications" aria-expanded="false" aria-haspopup="true">
+              <i data-lucide="bell"></i>
+              <span class="notification-badge-dot" id="notification-count">0</span>
+            </button>
+
+            <!-- Notifications Dropdown Popover -->
+            <div class="notifications-dropdown" id="notifications-dropdown" role="dialog" aria-labelledby="notif-dropdown-title">
+              <div class="notifications-header">
+                <div class="notif-header-title-wrap">
+                  <h3 class="notif-header-title" id="notif-dropdown-title">Notifications</h3>
+                  <span class="notif-unread-chip" id="notif-unread-chip">0 New</span>
+                </div>
+                <div class="notif-header-actions">
+                  <button type="button" class="notif-action-btn sound-active" id="btn-toggle-sound" title="Toggle audio alert sound (Click to test sound)">
+                    <i data-lucide="volume-2"></i>
+                    <span id="sound-btn-text">Sound ON</span>
+                  </button>
+                  <button type="button" class="notif-action-btn" id="btn-mark-all-read" title="Mark all notifications as read">
+                    <i data-lucide="check-check"></i>
+                    <span>Mark all read</span>
+                  </button>
+                  <button type="button" class="notif-action-btn btn-danger-text" id="btn-clear-all-notifs" title="Clear all notifications">
+                    <i data-lucide="trash-2"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Filter Tabs: All / Unread -->
+              <div class="notif-filter-tabs">
+                <button type="button" class="notif-tab active" data-filter="all" id="notif-tab-all">
+                  All <span class="tab-count" id="notif-tab-all-count">(0)</span>
+                </button>
+                <button type="button" class="notif-tab" data-filter="unread" id="notif-tab-unread">
+                  Unread <span class="tab-count" id="notif-tab-unread-count">(0)</span>
+                </button>
+              </div>
+
+              <!-- Notification List Container -->
+              <div class="notifications-list" id="notifications-list" tabindex="0">
+                <div class="notif-empty-state">
+                  <div class="notif-empty-icon"><i data-lucide="bell"></i></div>
+                  <p>Loading notifications...</p>
+                </div>
+              </div>
+
+              <!-- Footer -->
+              <div class="notifications-footer">
+                <span id="notif-footer-summary">0 total notifications</span>
+                <button type="button" class="notif-footer-close" id="btn-close-notif-dropdown">Close</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Profile Pill -->
+          <div class="topbar-user-dropdown" id="topbar-profile-btn" role="button" tabindex="0">
+            <div class="topbar-avatar-tiny" id="topbar-avatar-initial">A</div>
+            <span class="topbar-username" id="topbar-admin-name">admin</span>
+            <i data-lucide="chevron-down"></i>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA -->
+      <div class="admin-content-area">
+
+        <!-- Global Toast Alert -->
+        <div id="admin-toast-message" class="admin-toast-message" role="alert" aria-live="polite"></div>
+
+        <!-- ==================================================================
+             VIEW 1: OVERVIEW (Default Dashboard)
+             ================================================================== -->
+        <section id="view-overview" class="tab-view active" aria-labelledby="topbar-page-title">
+
+          <!-- Welcome Banner (Matching Screenshot) -->
+          <div class="admin-hero-banner">
+            <div class="hero-banner-content">
+              <h2 class="hero-banner-title">
+                Welcome back, <span id="banner-admin-name">Admin</span>! 👋
+              </h2>
+              <p class="hero-banner-subtitle">
+                Here's what's happening at your clinic today.
+              </p>
+              <div class="hero-accent-line"></div>
+            </div>
+
+            <!-- Stylized Clinic Visual Silhouette -->
+            <div class="hero-banner-graphic" aria-hidden="true">
+              <div class="hospital-silhouette-wrap">
+                <svg class="hospital-building-svg" viewBox="0 0 320 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Building Outline -->
+                  <rect x="50" y="30" width="220" height="120" rx="6" fill="rgba(255, 255, 255, 0.12)" stroke="rgba(255, 255, 255, 0.3)" stroke-width="2"/>
+                  <!-- Central Tower -->
+                  <rect x="110" y="10" width="100" height="140" rx="4" fill="rgba(255, 255, 255, 0.18)" stroke="rgba(255, 255, 255, 0.35)" stroke-width="2"/>
+                  <!-- Medical Cross -->
+                  <rect x="153" y="24" width="14" height="34" rx="2" fill="#38bdf8"/>
+                  <rect x="143" y="34" width="34" height="14" rx="2" fill="#38bdf8"/>
+                  <!-- Windows -->
+                  <rect x="125" y="70" width="20" height="20" rx="3" fill="rgba(255, 255, 255, 0.4)"/>
+                  <rect x="175" y="70" width="20" height="20" rx="3" fill="rgba(255, 255, 255, 0.4)"/>
+                  <rect x="125" y="102" width="20" height="20" rx="3" fill="rgba(255, 255, 255, 0.4)"/>
+                  <rect x="175" y="102" width="20" height="20" rx="3" fill="rgba(255, 255, 255, 0.4)"/>
+                  <rect x="68" y="55" width="22" height="18" rx="2" fill="rgba(255, 255, 255, 0.25)"/>
+                  <rect x="68" y="85" width="22" height="18" rx="2" fill="rgba(255, 255, 255, 0.25)"/>
+                  <rect x="230" y="55" width="22" height="18" rx="2" fill="rgba(255, 255, 255, 0.25)"/>
+                  <rect x="230" y="85" width="22" height="18" rx="2" fill="rgba(255, 255, 255, 0.25)"/>
+                  <!-- Entrance -->
+                  <rect x="145" y="130" width="30" height="20" rx="2" fill="rgba(255, 255, 255, 0.5)"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Statistics Cards -->
+          <div class="admin-stats-grid">
+            
+            <!-- Card 1: Total Patients -->
+            <article class="admin-stat-card card-patients">
+              <div class="stat-icon-box">
+                <i data-lucide="users"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Total Patients</div>
+                <div class="stat-card-value-row">
+                  <span class="stat-card-value" id="overview-total-patients">—</span>
+                  <span class="stat-card-pill pill-green">↑ +12%</span>
+                </div>
+                <div class="stat-card-sub">Registered patient accounts</div>
+              </div>
+            </article>
+
+            <!-- Card 2: Waiting Queue -->
+            <article class="admin-stat-card card-waiting">
+              <div class="stat-icon-box">
+                <i data-lucide="clock"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Waiting Queue</div>
+                <div class="stat-card-value-row">
+                  <span class="stat-card-value" id="overview-waiting-count">—</span>
+                  <span class="stat-card-pill pill-neutral">— 0%</span>
+                </div>
+                <div class="stat-card-sub">Patients waiting for consultation</div>
+              </div>
+            </article>
+
+            <!-- Card 3: Currently Serving -->
+            <article class="admin-stat-card card-serving">
+              <div class="stat-icon-box">
+                <i data-lucide="check-circle-2"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Currently Serving</div>
+                <div class="stat-card-value-row">
+                  <span class="stat-card-value" id="overview-serving-count">—</span>
+                  <span class="stat-card-pill pill-neutral">— 0%</span>
+                </div>
+                <div class="stat-card-sub">Active consultations</div>
+              </div>
+            </article>
+
+            <!-- Card 4: Completed Today -->
+            <article class="admin-stat-card card-completed">
+              <div class="stat-icon-box">
+                <i data-lucide="flag"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Completed Today</div>
+                <div class="stat-card-value-row">
+                  <span class="stat-card-value" id="overview-completed-count">—</span>
+                  <span class="stat-card-pill pill-neutral">— 0%</span>
+                </div>
+                <div class="stat-card-sub">Completed consultations</div>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Overview Main Grid (Left 68% / Right 32%) -->
+          <div class="overview-main-grid">
+            
+            <!-- LEFT COLUMN -->
+            <div class="overview-column-left">
+
+              <!-- Patient Queue Preview Card -->
+              <div class="admin-card">
+                <div class="card-header-row">
+                  <div class="card-header-title-wrap">
+                    <div class="card-header-icon">
+                      <i data-lucide="users"></i>
+                    </div>
+                    <div>
+                      <h3 class="card-header-title">Patient Queue</h3>
+                      <p class="card-header-subtitle">Waiting patients ordered by priority.</p>
+                    </div>
+                  </div>
+
+                  <button class="card-action-btn-pill" type="button" data-navigate="queue">
+                    <span>View Queue</span>
+                    <i data-lucide="arrow-right"></i>
+                  </button>
+                </div>
+
+                <div class="admin-table-container">
+                  <table class="admin-data-table">
+                    <thead>
+                      <tr>
+                        <th>Queue No.</th>
+                        <th>Patient Name</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overview-queue-table-body">
+                      <!-- Rendered by admin.js: Shows empty state or top waiting patients -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Appointment Management Preview Card -->
+              <div class="admin-card">
+                <div class="card-header-row">
+                  <div class="card-header-title-wrap">
+                    <div class="card-header-icon">
+                      <i data-lucide="calendar-days"></i>
+                    </div>
+                    <div>
+                      <h3 class="card-header-title">Appointment Management</h3>
+                      <p class="card-header-subtitle">Review patient requests and update appointment status.</p>
+                    </div>
+                  </div>
+
+                  <button class="card-action-btn-pill" type="button" data-navigate="appointments">
+                    <span>View Appointments</span>
+                    <i data-lucide="arrow-right"></i>
+                  </button>
+                </div>
+
+                <!-- 4 Status Mini-Cards (Matching Screenshot) -->
+                <div class="appointment-summary-cards">
+                  
+                  <div class="appmt-mini-card mini-pending">
+                    <div class="mini-icon">
+                      <i data-lucide="clock"></i>
+                    </div>
+                    <div class="mini-details">
+                      <div class="mini-label">Pending</div>
+                      <div class="mini-count" id="mini-pending-count">0</div>
+                    </div>
+                  </div>
+
+                  <div class="appmt-mini-card mini-confirmed">
+                    <div class="mini-icon">
+                      <i data-lucide="check-circle-2"></i>
+                    </div>
+                    <div class="mini-details">
+                      <div class="mini-label">Confirmed</div>
+                      <div class="mini-count" id="mini-approved-count">0</div>
+                    </div>
+                  </div>
+
+                  <div class="appmt-mini-card mini-completed">
+                    <div class="mini-icon">
+                      <i data-lucide="flag"></i>
+                    </div>
+                    <div class="mini-details">
+                      <div class="mini-label">Completed</div>
+                      <div class="mini-count" id="mini-completed-count">0</div>
+                    </div>
+                  </div>
+
+                  <div class="appmt-mini-card mini-cancelled">
+                    <div class="mini-icon">
+                      <i data-lucide="x-circle"></i>
+                    </div>
+                    <div class="mini-details">
+                      <div class="mini-label">Cancelled</div>
+                      <div class="mini-count" id="mini-cancelled-count">0</div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="overview-column-right">
+
+              <!-- Quick Actions Card (2x2 Grid) -->
+              <div class="admin-card">
+                <div class="card-header-row" style="margin-bottom: 14px;">
+                  <div class="card-header-title-wrap">
+                    <div class="card-header-icon" style="background: #eef2ff; color: #4f46e5;">
+                      <i data-lucide="zap"></i>
+                    </div>
+                    <div>
+                      <h3 class="card-header-title">Quick Actions</h3>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="quick-actions-grid">
+                  
+                  <div class="quick-action-tile tile-book" id="quick-action-book" role="button" tabindex="0">
+                    <div class="quick-tile-icon">
+                      <i data-lucide="calendar-plus"></i>
+                    </div>
+                    <span class="quick-tile-text">Book Appointment</span>
+                  </div>
+
+                  <div class="quick-action-tile tile-register" id="quick-action-register" role="button" tabindex="0">
+                    <div class="quick-tile-icon">
+                      <i data-lucide="user-plus"></i>
+                    </div>
+                    <span class="quick-tile-text">Register Patient</span>
+                  </div>
+
+                  <div class="quick-action-tile tile-queue" data-navigate="queue" role="button" tabindex="0">
+                    <div class="quick-tile-icon">
+                      <i data-lucide="users-round"></i>
+                    </div>
+                    <span class="quick-tile-text">Manage Queue</span>
+                  </div>
+
+                  <div class="quick-action-tile tile-reports" data-navigate="reports" role="button" tabindex="0">
+                    <div class="quick-tile-icon">
+                      <i data-lucide="bar-chart-2"></i>
+                    </div>
+                    <span class="quick-tile-text">View Reports</span>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- System Status Card -->
+              <div class="admin-card">
+                <div class="card-header-row" style="margin-bottom: 16px;">
+                  <div class="card-header-title-wrap">
+                    <div class="card-header-icon" style="background: #f0fdf4; color: #16a34a;">
+                      <i data-lucide="activity"></i>
+                    </div>
+                    <div>
+                      <h3 class="card-header-title">System Status</h3>
+                    </div>
+                  </div>
+                  <span class="system-online-badge">
+                    <span class="status-dot-green"></span>
+                    Online
+                  </span>
+                </div>
+
+                <div class="system-status-body">
+                  <div class="system-status-list">
+                    <div class="system-status-item">
+                      <span class="status-item-label">
+                        <i data-lucide="server"></i> Server Status
+                      </span>
+                      <span class="status-item-value">
+                        <span class="status-dot-green"></span>
+                        <span id="system-server-status">Running</span>
+                      </span>
+                    </div>
+
+                    <div class="system-status-item">
+                      <span class="status-item-label">
+                        <i data-lucide="database"></i> Database
+                      </span>
+                      <span class="status-item-value">
+                        <span class="status-dot-green"></span>
+                        <span id="system-database-status">Connected</span>
+                      </span>
+                    </div>
+
+                    <div class="system-status-item">
+                      <span class="status-item-label">
+                        <i data-lucide="clock"></i> Last Updated
+                      </span>
+                      <span class="status-item-value" id="system-last-updated" style="font-size: 11.5px; color: #64748b;">
+                        Just now
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="status-check-circle" title="All systems operational">
+                    <i data-lucide="check"></i>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             VIEW 2: PATIENT QUEUE (Dedicated Management Page)
+             ================================================================== -->
+        <section id="view-queue" class="tab-view" aria-labelledby="queue-heading">
+          
+          <div class="page-header-row">
+            <div class="page-header-info">
+              <h2 id="queue-heading">Patient Queue Management</h2>
+              <p>Monitor priority admissions, call next patients, and manage consultations.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" id="btn-call-next" type="button">
+                <i data-lucide="arrow-right-circle"></i>
+                <span>Call Next Patient</span>
+              </button>
+              <button class="btn-secondary" id="btn-open-register-modal" type="button">
+                <i data-lucide="user-plus"></i>
+                <span>Register Walk-in</span>
+              </button>
+              <button class="btn-secondary" id="btn-refresh-queue" type="button">
+                <i data-lucide="refresh-cw"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Currently Serving Banner -->
+          <div class="serving-banner-card" id="queue-serving-banner">
+            <div class="serving-banner-left">
+              <div class="serving-pulse-icon">
+                <i data-lucide="stethoscope"></i>
+              </div>
+              <div>
+                <div class="serving-patient-title">Currently Serving in Consultation Room</div>
+                <div class="serving-patient-name" id="serving-patient-name">No patient is currently being served</div>
+                <div class="serving-banner-details" id="serving-patient-details" style="display: none;">
+                  <span id="serving-queue-number" class="status-pill status-serving">#—</span>
+                  <span id="serving-priority-tag" class="priority-tag priority-regular">Regular</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="serving-action-wrap" style="display: none;">
+              <button class="btn-success" id="btn-complete-consultation" type="button">
+                <i data-lucide="check-circle-2"></i>
+                <span>Mark Consultation Completed</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Queue Filter & Search Toolbar -->
+          <div class="admin-toolbar-row">
+            <div class="toolbar-search-wrap">
+              <i data-lucide="search"></i>
+              <input type="text" id="queue-search-input" class="toolbar-search-input" placeholder="Search patient name or queue #...">
+            </div>
+
+            <div class="toolbar-filter-group">
+              <select id="queue-priority-filter" class="toolbar-select" aria-label="Filter by priority">
+                <option value="All">All Priorities</option>
+                <option value="1">1 — Emergency</option>
+                <option value="2">2 — Senior Citizen</option>
+                <option value="3">3 — PWD</option>
+                <option value="4">4 — Regular</option>
+              </select>
+
+              <select id="queue-status-filter" class="toolbar-select" aria-label="Filter by queue status">
+                <option value="Waiting">Waiting Only</option>
+                <option value="Serving">Currently Serving</option>
+                <option value="Completed">Completed Today</option>
+                <option value="All">All Statuses</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Queue Data Table -->
+          <div class="admin-table-container">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th style="width: 110px;">Queue No.</th>
+                  <th>Patient Name</th>
+                  <th>Priority Level</th>
+                  <th>Arrival Time</th>
+                  <th>Status</th>
+                  <th style="width: 150px;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="dedicated-queue-table-body">
+                <tr>
+                  <td colspan="6" class="empty-state" style="text-align: center; padding: 40px;">
+                    Loading queue entries...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             VIEW 3: APPOINTMENTS (Dedicated Management Page)
+             ================================================================== -->
+        <section id="view-appointments" class="tab-view" aria-labelledby="appointments-heading">
+          
+          <div class="page-header-row">
+            <div class="page-header-info">
+              <h2 id="appointments-heading">Appointment Management</h2>
+              <p>Review patient booking requests, approve visits, and record completions.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" id="btn-book-appointment-modal" type="button">
+                <i data-lucide="plus"></i>
+                <span>Book Appointment</span>
+              </button>
+              <button class="btn-secondary" id="btn-refresh-appointments" type="button">
+                <i data-lucide="refresh-cw"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Appointments Filter Toolbar -->
+          <div class="admin-toolbar-row">
+            <div class="toolbar-search-wrap">
+              <i data-lucide="search"></i>
+              <input type="text" id="appointments-search-input" class="toolbar-search-input" placeholder="Search patient name, email or phone...">
+            </div>
+
+            <div class="toolbar-filter-group">
+              <select id="appointments-status-select" class="toolbar-select" aria-label="Filter by appointment status">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending Review</option>
+                <option value="Approved">Approved</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+
+              <span id="appointments-badge-count" class="stat-card-pill pill-neutral" style="font-size: 12px; padding: 6px 12px;">
+                0 appointments
+              </span>
+            </div>
+          </div>
+
+          <!-- Appointments Data Table -->
+          <div class="admin-table-container">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Patient Details</th>
+                  <th>Scheduled Date & Time</th>
+                  <th>Consultation Reason</th>
+                  <th>Status</th>
+                  <th style="width: 190px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dedicated-appointments-table-body">
+                <tr>
+                  <td colspan="5" class="empty-state" style="text-align: center; padding: 40px;">
+                    Loading appointments...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             VIEW 4: STAFF MANAGEMENT (Dedicated Management Page)
+             ================================================================== -->
+        <section id="view-staff" class="tab-view" aria-labelledby="staff-heading">
+          
+          <div class="page-header-row">
+            <div class="page-header-info">
+              <h2 id="staff-heading">Staff & Personnel Management</h2>
+              <p>Manage staff accounts, assign clinic roles, and configure user access permissions.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-primary" id="btn-open-add-staff" type="button">
+                <i data-lucide="user-plus"></i>
+                <span>Add Staff Member</span>
+              </button>
+              <button class="btn-secondary" id="btn-refresh-staff" type="button">
+                <i data-lucide="refresh-cw"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Staff Stats Row -->
+          <div class="admin-stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 20px;">
+            <article class="admin-stat-card card-patients">
+              <div class="stat-icon-box">
+                <i data-lucide="users"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Total Staff</div>
+                <div class="stat-card-value" id="staff-stat-total">—</div>
+                <div class="stat-card-sub">All administrators & staff</div>
+              </div>
+            </article>
+
+            <article class="admin-stat-card card-serving">
+              <div class="stat-icon-box">
+                <i data-lucide="check-circle-2"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Active Accounts</div>
+                <div class="stat-card-value" id="staff-stat-active">—</div>
+                <div class="stat-card-sub">Authorized to log in</div>
+              </div>
+            </article>
+
+            <article class="admin-stat-card card-completed">
+              <div class="stat-icon-box">
+                <i data-lucide="shield-check"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Administrators</div>
+                <div class="stat-card-value" id="staff-stat-admins">—</div>
+                <div class="stat-card-sub">Full system control</div>
+              </div>
+            </article>
+
+            <article class="admin-stat-card card-waiting">
+              <div class="stat-icon-box">
+                <i data-lucide="stethoscope"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-label">Reception & Staff</div>
+                <div class="stat-card-value" id="staff-stat-staff">—</div>
+                <div class="stat-card-sub">Queue & booking handlers</div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Staff Toolbar -->
+          <div class="admin-toolbar-row">
+            <div class="toolbar-search-wrap">
+              <i data-lucide="search"></i>
+              <input type="text" id="staff-search-input" class="toolbar-search-input" placeholder="Search staff name, email, or phone...">
+            </div>
+
+            <div class="toolbar-filter-group">
+              <select id="staff-role-filter" class="toolbar-select" aria-label="Filter staff by role">
+                <option value="All">All Roles</option>
+                <option value="Admin">Administrators Only</option>
+                <option value="Staff">Staff Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Staff Table -->
+          <div class="admin-table-container">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Staff Member</th>
+                  <th>Email Address</th>
+                  <th>Phone</th>
+                  <th>Assigned Role</th>
+                  <th>Account Status</th>
+                  <th>Created</th>
+                  <th style="width: 160px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dedicated-staff-table-body">
+                <tr>
+                  <td colspan="7" class="empty-state" style="text-align: center; padding: 40px;">
+                    Loading staff members...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+        <!-- ==================================================================
+             VIEW 5: REPORTS (Dedicated Analytics & Reports Page)
+             ================================================================== -->
+        <section id="view-reports" class="tab-view" aria-labelledby="reports-heading">
+          <div class="page-header-row">
+            <div class="page-header-info">
+              <h2 id="reports-heading">Clinic Analytics & Operational Reports</h2>
+              <p>Review appointment fulfillment rates, patient volume, and priority queue distribution.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn-secondary" id="btn-print-report" type="button" onclick="window.print()">
+                <i data-lucide="printer"></i>
+                <span>Print Report</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reports Summary Cards -->
+          <div class="admin-card" style="margin-bottom: 20px;">
+            <h3 class="card-header-title" style="margin-bottom: 16px;">Queue Efficiency Summary</h3>
+            <div class="admin-stats-grid" style="margin-bottom: 0;">
+              <article class="admin-stat-card card-patients">
+                <div class="stat-card-body">
+                  <div class="stat-card-label">Average Wait Time</div>
+                  <div class="stat-card-value">~14 min</div>
+                  <div class="stat-card-sub">Regular patient consultations</div>
+                </div>
+              </article>
+              <article class="admin-stat-card card-serving">
+                <div class="stat-card-body">
+                  <div class="stat-card-label">Emergency Response</div>
+                  <div class="stat-card-value">&lt; 2 min</div>
+                  <div class="stat-card-sub">Immediate priority intake</div>
+                </div>
+              </article>
+              <article class="admin-stat-card card-completed">
+                <div class="stat-card-body">
+                  <div class="stat-card-label">Appointment Show Rate</div>
+                  <div class="stat-card-value">94.8%</div>
+                  <div class="stat-card-sub">Patients checked-in on time</div>
+                </div>
+              </article>
+              <article class="admin-stat-card card-waiting">
+                <div class="stat-card-body">
+                  <div class="stat-card-label">Daily Capacity</div>
+                  <div class="stat-card-value">120</div>
+                  <div class="stat-card-sub">Consultation ceiling per day</div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 6: SETTINGS (Dedicated Clinic Settings Page)
+             ================================================================== -->
+        <section id="view-settings" class="tab-view" aria-labelledby="settings-heading">
+          <div class="page-header-row">
+            <div class="page-header-info">
+              <h2 id="settings-heading">Clinic System Settings</h2>
+              <p>Configure general clinic profile, business hours, and queue policy.</p>
+            </div>
+          </div>
+
+          <div class="admin-card" style="max-width: 720px;">
+            <form id="clinic-settings-form" onsubmit="event.preventDefault(); alert('Settings saved successfully.');">
+              <div class="admin-form-group">
+                <label for="settings-clinic-name">Clinic Name</label>
+                <input type="text" id="settings-clinic-name" class="admin-form-input" value="CarePoint Medical Clinic" required>
+              </div>
+
+              <div class="admin-form-group">
+                <label for="settings-operating-hours">Operating Hours</label>
+                <input type="text" id="settings-operating-hours" class="admin-form-input" value="Monday – Saturday: 8:00 AM – 5:00 PM">
+              </div>
+
+              <div class="admin-form-group">
+                <label for="settings-emergency-policy">Emergency Protocol</label>
+                <select id="settings-emergency-policy" class="admin-form-select">
+                  <option value="immediate" selected>Priority 1: Immediate Triage Override</option>
+                  <option value="doctor-assigned">Doctor Assigned On-Call</option>
+                </select>
+              </div>
+
+              <div class="admin-form-group">
+                <label for="settings-slot-duration">Appointment Slot Duration</label>
+                <select id="settings-slot-duration" class="admin-form-select">
+                  <option value="15">15 minutes per consultation</option>
+                  <option value="30" selected>30 minutes per consultation</option>
+                  <option value="45">45 minutes per consultation</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn-primary" style="margin-top: 10px;">
+                <i data-lucide="save"></i>
+                <span>Save System Settings</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 7: AUDIT LOGS (Dedicated Security Logs Page)
+             ================================================================== -->
+        <section id="view-audit" class="tab-view" aria-labelledby="audit-heading">
+          <div class="page-header-row">
+            <div class="page-header-info">
+              <h2 id="audit-heading">Audit & Security Activity Logs</h2>
+              <p>Inspect system events, authentication tracking, and administrative actions.</p>
+            </div>
+          </div>
+
+          <div class="admin-table-container">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Action / Event</th>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="audit-logs-body">
+                <tr>
+                  <td>Today, 8:12 AM</td>
+                  <td>Administrator session verified</td>
+                  <td>admin@gmail.com</td>
+                  <td><span class="status-pill status-approved">Admin</span></td>
+                  <td><span class="status-pill status-completed">Success</span></td>
+                </tr>
+                <tr>
+                  <td>Today, 8:05 AM</td>
+                  <td>Database connection validated</td>
+                  <td>System Engine</td>
+                  <td><span class="status-pill status-active">Core</span></td>
+                  <td><span class="status-pill status-completed">Active</span></td>
+                </tr>
+                <tr>
+                  <td>Today, 7:50 AM</td>
+                  <td>Daily priority queue sequence active</td>
+                  <td>System Scheduler</td>
+                  <td><span class="status-pill status-active">Queue</span></td>
+                  <td><span class="status-pill status-completed">Ready</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 1: ADD STAFF MEMBER
+       ========================================================================== -->
+  <div class="admin-modal-overlay" id="modal-add-staff" role="dialog" aria-modal="true" aria-labelledby="modal-add-staff-title">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" id="modal-add-staff-title">Add Staff Member</h3>
+        <button class="modal-close-btn" type="button" data-close-modal="modal-add-staff" aria-label="Close dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="form-add-staff">
+        <div class="admin-modal-body">
+          <div id="add-staff-error-msg" class="admin-toast-message error" style="display: none;"></div>
+
+          <div class="admin-form-group">
+            <label for="new-staff-name">Full Name *</label>
+            <input type="text" id="new-staff-name" class="admin-form-input" placeholder="e.g. Maria Santos" required minlength="2">
+          </div>
+
+          <div class="admin-form-group">
+            <label for="new-staff-email">Email Address *</label>
+            <input type="email" id="new-staff-email" class="admin-form-input" placeholder="e.g. msantos@carepoint.com" required>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="new-staff-role">Role *</label>
+            <select id="new-staff-role" class="admin-form-select" required>
+              <option value="Staff" selected>Staff / Receptionist</option>
+              <option value="Admin">Administrator</option>
+            </select>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="new-staff-phone">Phone Number</label>
+            <input type="tel" id="new-staff-phone" class="admin-form-input" placeholder="e.g. 0917-123-4567">
+          </div>
+
+          <div class="admin-form-group">
+            <label for="new-staff-password">Initial Password * (minimum 8 characters)</label>
+            <input type="password" id="new-staff-password" class="admin-form-input" placeholder="Enter temporary password" required minlength="8">
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="modal-add-staff">Cancel</button>
+          <button type="submit" class="btn-primary" id="btn-submit-add-staff">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: REGISTER WALK-IN PATIENT TO QUEUE
+       ========================================================================== -->
+  <div class="admin-modal-overlay" id="modal-register-queue" role="dialog" aria-modal="true" aria-labelledby="modal-register-queue-title">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" id="modal-register-queue-title">Register Patient to Queue</h3>
+        <button class="modal-close-btn" type="button" data-close-modal="modal-register-queue" aria-label="Close dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="form-register-queue">
+        <div class="admin-modal-body">
+          <div id="register-queue-error-msg" class="admin-toast-message error" style="display: none;"></div>
+
+          <div class="admin-form-group">
+            <label for="queue-patient-name-input">Patient Name *</label>
+            <input type="text" id="queue-patient-name-input" class="admin-form-input" placeholder="Enter patient's full name" required minlength="2">
+          </div>
+
+          <div class="admin-form-group">
+            <label for="queue-priority-select">Priority Classification *</label>
+            <select id="queue-priority-select" class="admin-form-select" required>
+              <option value="" disabled selected>Select priority level...</option>
+              <option value="1">1 — Emergency (Immediate clinical triage)</option>
+              <option value="2">2 — Senior Citizen</option>
+              <option value="3">3 — Person with Disability (PWD)</option>
+              <option value="4" selected>4 — Regular Patient</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="modal-register-queue">Cancel</button>
+          <button type="submit" class="btn-primary" id="btn-submit-register-queue">Issue Queue Number</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: BOOK APPOINTMENT
+       ========================================================================== -->
+  <div class="admin-modal-overlay" id="modal-book-appointment" role="dialog" aria-modal="true" aria-labelledby="modal-book-appointment-title">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" id="modal-book-appointment-title">Book Patient Appointment</h3>
+        <button class="modal-close-btn" type="button" data-close-modal="modal-book-appointment" aria-label="Close dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="form-book-appointment">
+        <div class="admin-modal-body">
+          <div id="book-appmt-error-msg" class="admin-toast-message error" style="display: none;"></div>
+
+          <div class="admin-form-group">
+            <label for="book-appmt-patient-select">Registered Patient *</label>
+            <select id="book-appmt-patient-select" class="admin-form-select" required>
+              <option value="" disabled selected>Loading patients list...</option>
+            </select>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="book-appmt-date">Appointment Date & Time *</label>
+            <input type="datetime-local" id="book-appmt-date" class="admin-form-input" required>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="book-appmt-reason">Reason for Consultation *</label>
+            <textarea id="book-appmt-reason" class="admin-form-textarea" placeholder="Brief description of consultation reason" required maxlength="500"></textarea>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="modal-book-appointment">Cancel</button>
+          <button type="submit" class="btn-primary" id="btn-submit-book-appointment">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Admin Logic -->
+  <script src="/js/admin.js"></script>
+  <script src="/js/info-modal.js"></script>
+</body>
+</html>

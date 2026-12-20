@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111c31">
+  <title>CarePoint | Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="auth-brand-icon">+</div>
+        <div>
+          <h2>CarePoint</h2>
+          <p>Clinic Management</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="sidebar-label">ADMINISTRATION</p>
+        <a class="sidebar-link active" href="#overview">Overview</a>
+        <a class="sidebar-link" href="#queue">Patient Queue</a>
+        <a class="sidebar-link" href="#appointments">Appointments</a>
+        <a class="sidebar-link" href="#staff">Staff Management</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="user-avatar">A</div>
+          <div>
+            <strong id="admin-name">Administrator</strong>
+            <small>Admin Account</small>
+          </div>
+        </div>
+        <button id="logout-button" class="logout-button" type="button">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div>
+          <p class="eyebrow">CAREPOINT ADMINISTRATION</p>
+          <h1>Dashboard Overview</h1>
+          <p>Monitor clinic activity and manage daily operations.</p>
+        </div>
+        <button id="refresh-dashboard" class="secondary-button" type="button">
+          Refresh Data
+        </button>
+      </header>
+
+      <div id="dashboard-message" class="auth-message" aria-live="polite"></div>
+
+      <section id="overview" class="dashboard-stats">
+        <article class="stat-card">
+          <span>Total Patients</span>
+          <strong id="total-patients">—</strong>
+          <small>Registered patient accounts</small>
+        </article>
+        <article class="stat-card">
+          <span>Waiting Queue</span>
+          <strong id="waiting-count">—</strong>
+          <small>Patients waiting for consultation</small>
+        </article>
+        <article class="stat-card">
+          <span>Currently Serving</span>
+          <strong id="serving-count">—</strong>
+          <small>Active consultations</small>
+        </article>
+        <article class="stat-card">
+          <span>Completed Today</span>
+          <strong id="completed-count">—</strong>
+          <small>Completed consultations</small>
+        </article>
+      </section>
+
+      <section id="queue" class="dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Patient Queue</h2>
+            <p>Waiting patients ordered by priority.</p>
+          </div>
+          <span class="status-badge status-waiting">Live data on refresh</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="queue-table">
+            <thead>
+              <tr>
+                <th>Queue No.</th>
+                <th>Patient Name</th>
+                <th>Priority</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-queue-table">
+              <tr>
+                <td colspan="4" class="empty-state">Loading queue...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="appointments" class="dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Appointments</h2>
+            <p>Appointment management will be connected to the database next.</p>
+          </div>
+        </div>
+        <div class="empty-state">
+          Appointment records will appear here after the appointment module is implemented.
+        </div>
+      </section>
+
+      <section id="staff" class="dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Staff Management</h2>
+            <p>Staff account management will be connected next.</p>
+          </div>
+        </div>
+        <div class="empty-state">
+          Staff management is not connected yet. Public registration cannot create Admin or Staff accounts.
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        CarePoint Clinic Management System · Admin Panel
+      </footer>
+    </main>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

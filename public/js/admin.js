@@ -54,6 +54,9 @@ const DOM = {
   bannerAdminName: document.getElementById("banner-admin-name"),
   topbarAvatarInitial: document.getElementById("topbar-avatar-initial"),
   sidebarAvatarInitial: document.getElementById("sidebar-avatar-initial"),
+  topbarProfileBtn: document.getElementById("topbar-profile-btn"),
+  sidebarProfileCard: document.getElementById("sidebar-profile-card"),
+  profileIncompleteDot: document.getElementById("profile-incomplete-dot"),
 
   // Overview elements
   overviewTotalPatients: document.getElementById("overview-total-patients"),
@@ -384,16 +387,7 @@ async function verifyAdminSession() {
       return false;
     }
 
-    AppState.currentUser = user;
-
-    const displayName = user.fullName || "admin";
-    const initial = displayName.charAt(0).toUpperCase();
-
-    if (DOM.topbarAdminName) DOM.topbarAdminName.textContent = displayName;
-    if (DOM.sidebarAdminName) DOM.sidebarAdminName.textContent = displayName;
-    if (DOM.bannerAdminName) DOM.bannerAdminName.textContent = displayName.split(" ")[0];
-    if (DOM.topbarAvatarInitial) DOM.topbarAvatarInitial.textContent = initial;
-    if (DOM.sidebarAvatarInitial) DOM.sidebarAvatarInitial.textContent = initial;
+    syncAdminProfileUI(user);
 
     return true;
   } catch (error) {
@@ -401,6 +395,56 @@ async function verifyAdminSession() {
     return false;
   }
 }
+
+function syncAdminProfileUI(user) {
+  if (!user) return;
+  AppState.currentUser = user;
+
+  const displayName = user.fullName || "admin";
+  const initial = displayName.charAt(0).toUpperCase();
+
+  if (DOM.topbarAdminName) DOM.topbarAdminName.textContent = displayName;
+  if (DOM.sidebarAdminName) DOM.sidebarAdminName.textContent = displayName;
+  if (DOM.bannerAdminName) DOM.bannerAdminName.textContent = displayName.split(" ")[0];
+
+  if (window.CarePointProfile) {
+    window.CarePointProfile.renderAvatar(DOM.topbarAvatarInitial, user, initial);
+    window.CarePointProfile.renderAvatar(DOM.sidebarAvatarInitial, user, initial);
+    if (DOM.profileIncompleteDot) {
+      DOM.profileIncompleteDot.classList.toggle("visible", window.CarePointProfile.isProfileIncomplete(user));
+    }
+  } else {
+    if (DOM.topbarAvatarInitial) DOM.topbarAvatarInitial.textContent = initial;
+    if (DOM.sidebarAvatarInitial) DOM.sidebarAvatarInitial.textContent = initial;
+  }
+}
+
+function openAdminProfileEditor() {
+  if (!window.CarePointProfile || !AppState.currentUser) return;
+  window.CarePointProfile.openMyProfile(AppState.currentUser, (updatedUser) => {
+    syncAdminProfileUI(updatedUser);
+    showToast("Admin profile updated!", "success");
+    if (AppState.activeView === "staff") {
+      loadStaffData();
+    }
+  });
+}
+
+if (DOM.topbarProfileBtn) {
+  DOM.topbarProfileBtn.addEventListener("click", openAdminProfileEditor);
+}
+if (DOM.sidebarProfileCard) {
+  DOM.sidebarProfileCard.addEventListener("click", openAdminProfileEditor);
+}
+
+// Global Admin Profile Inspector ("Stalk Mode") Click Handler
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-inspect-user-id], [data-inspect-name]");
+  if (!target || !window.CarePointProfile) return;
+  const userId = target.dataset.inspectUserId || "";
+  const name = target.dataset.inspectName || "";
+  window.CarePointProfile.inspectUser({ userId, name });
+});
 
 // ─── VIEW 1: Overview Data Controller ─────────────────────────────────────────
 
@@ -473,17 +517,23 @@ function renderOverviewQueue(queueItems) {
 
   DOM.overviewQueueTableBody.innerHTML = queueItems.map((item) => {
     const priority = getPriorityInfo(item.priority);
+    const pName = escapeHTML(item.patientName);
     return `
       <tr>
         <td><strong>#${escapeHTML(item.queueNumber)}</strong></td>
-        <td>${escapeHTML(item.patientName)}</td>
+        <td>
+          <button type="button" class="cp-inspect-link" data-inspect-name="${pName}" title="Inspect patient profile">${pName}</button>
+        </td>
         <td>
           <span class="priority-tag ${priority.className}">
             ${priority.shortLabel}
           </span>
         </td>
         <td><span class="status-pill status-waiting">Waiting</span></td>
-        <td>
+        <td class="table-actions-cell">
+          <button class="action-btn-small btn-inspect-profile" type="button" data-inspect-name="${pName}" title="View patient profile">
+            <i data-lucide="eye"></i> Profile
+          </button>
           <button class="action-btn-small btn-complete" type="button" data-navigate="queue">
             Manage
           </button>
@@ -611,10 +661,18 @@ function renderDedicatedQueueTable() {
     const priority = getPriorityInfo(item.priority);
     const statusClass = item.status === "Waiting" ? "status-waiting" : item.status === "Serving" ? "status-serving" : "status-completed";
 
-    let actionBtn = '<span style="color: #94a3b8; font-size: 12px;">No actions</span>';
+    const pName = escapeHTML(item.patientName);
+    const inspectBtn = `
+      <button class="action-btn-small btn-inspect-profile" type="button" data-inspect-name="${pName}" title="Inspect patient profile">
+        <i data-lucide="eye"></i> Profile
+      </button>
+    `;
+
+    let actionBtn = inspectBtn;
 
     if (item.status === "Serving") {
       actionBtn = `
+        ${inspectBtn}
         <button class="action-btn-small btn-complete" type="button" data-complete-id="${escapeHTML(item._id)}">
           Complete
         </button>
@@ -625,7 +683,7 @@ function renderDedicatedQueueTable() {
       <tr>
         <td><strong>#${escapeHTML(item.queueNumber)}</strong></td>
         <td>
-          <strong>${escapeHTML(item.patientName)}</strong>
+          <button type="button" class="cp-inspect-link" data-inspect-name="${pName}" title="Inspect patient profile">${pName}</button>
         </td>
         <td>
           <span class="priority-tag ${priority.className}">
@@ -860,10 +918,23 @@ function renderAppointmentsTable() {
     const id = escapeHTML(item._id);
     const cls = statusClasses[status] || "status-pending";
 
-    let actions = '<span style="color: #94a3b8; font-size: 12px;">No actions available</span>';
+    const patientId = patient._id ? escapeHTML(patient._id) : "";
+    const avatarMarkup = window.CarePointProfile ? window.CarePointProfile.avatarHtml(patient) : "";
+    const inspectAttr = patientId
+      ? `data-inspect-user-id="${patientId}" data-inspect-name="${escapeHTML(patientName)}"`
+      : `data-inspect-name="${escapeHTML(patientName)}"`;
+
+    const profileBtn = `
+      <button class="action-btn-small btn-inspect-profile" type="button" ${inspectAttr} title="Inspect patient profile">
+        <i data-lucide="eye"></i> Profile
+      </button>
+    `;
+
+    let actions = profileBtn;
 
     if (status === "Pending") {
       actions = `
+        ${profileBtn}
         <button class="action-btn-small btn-approve" type="button" data-appmt-id="${id}" data-status="Approved">
           <i data-lucide="check"></i> Approve
         </button>
@@ -873,6 +944,7 @@ function renderAppointmentsTable() {
       `;
     } else if (status === "Approved") {
       actions = `
+        ${profileBtn}
         <button class="action-btn-small btn-complete" type="button" data-appmt-id="${id}" data-status="Completed">
           <i data-lucide="check-check"></i> Complete
         </button>
@@ -885,8 +957,13 @@ function renderAppointmentsTable() {
     return `
       <tr>
         <td>
-          <strong>${escapeHTML(patientName)}</strong><br>
-          <small style="color: #64748b;">${escapeHTML(patientEmail)} • ${escapeHTML(patientPhone)}</small>
+          <div class="cp-row-user">
+            ${avatarMarkup}
+            <div>
+              <button type="button" class="cp-inspect-link" ${inspectAttr} title="Inspect patient profile">${escapeHTML(patientName)}</button><br>
+              <small style="color: #64748b;">${escapeHTML(patientEmail)} &bull; ${escapeHTML(patientPhone)}</small>
+            </div>
+          </div>
         </td>
         <td>
           <strong>${escapeHTML(formatDate(item.appointmentDate))}</strong>
@@ -1053,14 +1130,21 @@ function renderStaffTable() {
     const isActive = u.isActive !== false;
     const statusClass = isActive ? "status-active" : "status-inactive";
     const statusText = isActive ? "Active" : "Disabled";
+    const avatarMarkup = window.CarePointProfile ? window.CarePointProfile.avatarHtml(u) : "";
+    const inspectBtn = `
+      <button class="action-btn-small btn-inspect-profile" type="button" data-inspect-user-id="${id}" data-inspect-name="${escapeHTML(u.fullName)}" title="Inspect full profile">
+        <i data-lucide="eye"></i> Profile
+      </button>
+    `;
 
     let toggleBtn = "";
     if (isCurrentAdmin) {
-      toggleBtn = `<span style="font-size: 11px; color: #94a3b8; font-style: italic;">Current session</span>`;
+      toggleBtn = `${inspectBtn} <span style="font-size: 11px; color: #94a3b8; font-style: italic; margin-left:4px;">Current session</span>`;
     } else {
       const actionLabel = isActive ? "Deactivate" : "Activate";
       const btnClass = isActive ? "btn-cancel" : "btn-approve";
       toggleBtn = `
+        ${inspectBtn}
         <button class="action-btn-small ${btnClass}" type="button" data-toggle-staff-id="${id}" data-current-active="${isActive}">
           ${actionLabel}
         </button>
@@ -1070,7 +1154,13 @@ function renderStaffTable() {
     return `
       <tr>
         <td>
-          <strong>${escapeHTML(u.fullName)}</strong>
+          <div class="cp-row-user">
+            ${avatarMarkup}
+            <div>
+              <button type="button" class="cp-inspect-link" data-inspect-user-id="${id}" data-inspect-name="${escapeHTML(u.fullName)}">${escapeHTML(u.fullName)}</button>
+              ${u.specialization ? `<div style="font-size:11.5px;color:#64748b;">${escapeHTML(u.specialization)}</div>` : ""}
+            </div>
+          </div>
         </td>
         <td>${escapeHTML(u.email)}</td>
         <td>${escapeHTML(u.phone || "—")}</td>

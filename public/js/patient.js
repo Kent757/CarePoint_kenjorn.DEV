@@ -12,6 +12,9 @@ const API = {
   logout: "/api/auth/logout",
   appointments: "/api/appointments",
   appointmentSummary: "/api/appointments/summary",
+  notifications: "/api/appointments/notifications",
+  notificationRead: (id) => `/api/appointments/notifications/${encodeURIComponent(id)}/read`,
+  notificationsReadAll: "/api/appointments/notifications/read-all",
   cancelAppointment: (id) => `/api/appointments/${encodeURIComponent(id)}/cancel`,
   queueMyStatus: "/api/queue/my-status"
 };
@@ -21,7 +24,9 @@ const AppState = {
   currentUser: null,
   activeView: "overview",
   appointments: [],
-  queueStatus: null
+  queueStatus: null,
+  notifications: [],
+  notificationUnreadCount: 0
 };
 
 // ─── DOM References ───────────────────────────────────────────────────────────
@@ -39,6 +44,17 @@ const DOM = {
   bannerPatientName: document.getElementById("banner-patient-name"),
   topbarAvatarInitial: document.getElementById("topbar-avatar-initial"),
   sidebarAvatarInitial: document.getElementById("sidebar-avatar-initial"),
+  topbarProfilePill: document.getElementById("topbar-profile-pill"),
+  sidebarProfileCard: document.getElementById("sidebar-profile-card"),
+  profileIncompleteDot: document.getElementById("profile-incomplete-dot"),
+  patientProfileReminder: document.getElementById("patient-profile-reminder"),
+  btnCompleteProfileReminder: document.getElementById("btn-complete-profile-reminder"),
+  notificationButton: document.getElementById("patient-notifications-button"),
+  notificationPanel: document.getElementById("patient-notifications-panel"),
+  notificationCount: document.getElementById("patient-notification-count"),
+  notificationSummary: document.getElementById("patient-notification-summary"),
+  notificationList: document.getElementById("patient-notification-list"),
+  notificationReadAll: document.getElementById("patient-notifications-read-all"),
 
   // Overview Stats
   statTotalAppointments: document.getElementById("stat-total-appointments"),
@@ -91,6 +107,117 @@ function formatDate(value) {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit"
+  });
+}
+
+function formatNotificationTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+async function loadPatientNotifications() {
+  if (!DOM.notificationList) return;
+  try {
+    const result = await apiRequest(API.notifications);
+    AppState.notifications = Array.isArray(result.notifications) ? result.notifications : [];
+    AppState.notificationUnreadCount = Number(result.unreadCount) || 0;
+    if (DOM.notificationCount) {
+      DOM.notificationCount.textContent = AppState.notificationUnreadCount > 99 ? "99+" : String(AppState.notificationUnreadCount);
+      DOM.notificationCount.hidden = AppState.notificationUnreadCount === 0;
+    }
+    if (DOM.notificationSummary) {
+      DOM.notificationSummary.textContent = AppState.notificationUnreadCount
+        ? `${AppState.notificationUnreadCount} unread appointment update${AppState.notificationUnreadCount === 1 ? "" : "s"}`
+        : "You’re all caught up.";
+    }
+    renderPatientNotifications();
+  } catch (error) {
+    console.warn("Could not load patient notifications:", error.message);
+  }
+}
+
+function renderPatientNotifications() {
+  if (!DOM.notificationList) return;
+  if (!AppState.notifications.length) {
+    DOM.notificationList.innerHTML = '<p class="patient-notification-empty">No appointment updates yet.</p>';
+    return;
+  }
+  DOM.notificationList.innerHTML = AppState.notifications.map((item) => `
+    <button class="patient-notification-item ${item.isRead ? "" : "unread"}" type="button" data-notification-id="${escapeHTML(item._id)}">
+      <span class="patient-notification-icon"><i data-lucide="${item.title && item.title.toLowerCase().includes("approved") ? "calendar-check" : "calendar-x"}"></i></span>
+      <span class="patient-notification-copy">
+        <span class="patient-notification-title">${escapeHTML(item.title)}</span>
+        <span class="patient-notification-message">${escapeHTML(item.message)}</span>
+        <span class="patient-notification-time">${escapeHTML(formatNotificationTime(item.createdAt))}</span>
+      </span>
+    </button>
+  `).join("");
+  renderIcons();
+}
+
+function setupPatientNotifications() {
+  if (DOM.notificationButton && DOM.notificationPanel) {
+    DOM.notificationButton.addEventListener("click", () => {
+      const opening = DOM.notificationPanel.hidden;
+      DOM.notificationPanel.hidden = !opening;
+      DOM.notificationButton.setAttribute("aria-expanded", String(opening));
+      if (opening) loadPatientNotifications();
+    });
+  }
+
+  if (DOM.notificationReadAll) {
+    DOM.notificationReadAll.addEventListener("click", async () => {
+      if (!AppState.notificationUnreadCount) return;
+      try {
+        await apiRequest(API.notificationsReadAll, { method: "PATCH" });
+        AppState.notifications.forEach((item) => { item.isRead = true; });
+        AppState.notificationUnreadCount = 0;
+        if (DOM.notificationCount) DOM.notificationCount.hidden = true;
+        if (DOM.notificationSummary) DOM.notificationSummary.textContent = "You’re all caught up.";
+        renderPatientNotifications();
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    });
+  }
+
+  if (DOM.notificationList) {
+    DOM.notificationList.addEventListener("click", async (event) => {
+      const itemElement = event.target.closest("[data-notification-id]");
+      if (!itemElement) return;
+      const item = AppState.notifications.find((notification) => notification._id === itemElement.dataset.notificationId);
+      if (item && !item.isRead) {
+        try {
+          await apiRequest(API.notificationRead(item._id), { method: "PATCH" });
+          item.isRead = true;
+          AppState.notificationUnreadCount = Math.max(0, AppState.notificationUnreadCount - 1);
+          if (DOM.notificationCount) {
+            DOM.notificationCount.textContent = String(AppState.notificationUnreadCount);
+            DOM.notificationCount.hidden = AppState.notificationUnreadCount === 0;
+          }
+          if (DOM.notificationSummary) {
+            DOM.notificationSummary.textContent = AppState.notificationUnreadCount
+              ? `${AppState.notificationUnreadCount} unread appointment update${AppState.notificationUnreadCount === 1 ? "" : "s"}`
+              : "You’re all caught up.";
+          }
+          renderPatientNotifications();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      }
+      DOM.notificationPanel.hidden = true;
+      DOM.notificationButton.setAttribute("aria-expanded", "false");
+      navigateToView("appointments");
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    if (DOM.notificationPanel && !DOM.notificationPanel.hidden && !event.target.closest(".patient-notification-wrap")) {
+      DOM.notificationPanel.hidden = true;
+      DOM.notificationButton?.setAttribute("aria-expanded", "false");
+    }
   });
 }
 
@@ -271,21 +398,59 @@ async function verifyPatientSession() {
     }
 
     AppState.currentUser = user;
-
-    const fullName = user.fullName || "Patient";
-    const initial = fullName.charAt(0).toUpperCase();
-
-    if (DOM.topbarPatientName) DOM.topbarPatientName.textContent = fullName;
-    if (DOM.sidebarPatientName) DOM.sidebarPatientName.textContent = fullName;
-    if (DOM.bannerPatientName) DOM.bannerPatientName.textContent = fullName.split(" ")[0];
-    if (DOM.topbarAvatarInitial) DOM.topbarAvatarInitial.textContent = initial;
-    if (DOM.sidebarAvatarInitial) DOM.sidebarAvatarInitial.textContent = initial;
+    syncPatientProfileUI(user);
 
     return true;
   } catch (error) {
     window.location.replace("/index.html");
     return false;
   }
+}
+
+function syncPatientProfileUI(user) {
+  if (!user) return;
+  AppState.currentUser = user;
+
+  const fullName = user.fullName || "Patient";
+  const initial = fullName.charAt(0).toUpperCase();
+
+  if (DOM.topbarPatientName) DOM.topbarPatientName.textContent = fullName;
+  if (DOM.sidebarPatientName) DOM.sidebarPatientName.textContent = fullName;
+  if (DOM.bannerPatientName) DOM.bannerPatientName.textContent = fullName.split(" ")[0];
+
+  if (window.CarePointProfile) {
+    window.CarePointProfile.renderAvatar(DOM.topbarAvatarInitial, user, initial);
+    window.CarePointProfile.renderAvatar(DOM.sidebarAvatarInitial, user, initial);
+
+    const incomplete = window.CarePointProfile.isProfileIncomplete(user);
+    if (DOM.profileIncompleteDot) {
+      DOM.profileIncompleteDot.classList.toggle("visible", incomplete);
+    }
+    if (DOM.patientProfileReminder) {
+      DOM.patientProfileReminder.classList.toggle("visible", incomplete);
+    }
+  } else {
+    if (DOM.topbarAvatarInitial) DOM.topbarAvatarInitial.textContent = initial;
+    if (DOM.sidebarAvatarInitial) DOM.sidebarAvatarInitial.textContent = initial;
+  }
+}
+
+function openPatientProfileEditor() {
+  if (!window.CarePointProfile || !AppState.currentUser) return;
+  window.CarePointProfile.openMyProfile(AppState.currentUser, (updatedUser) => {
+    syncPatientProfileUI(updatedUser);
+    showToast("Profile updated successfully!", "success");
+  });
+}
+
+if (DOM.topbarProfilePill) {
+  DOM.topbarProfilePill.addEventListener("click", openPatientProfileEditor);
+}
+if (DOM.sidebarProfileCard) {
+  DOM.sidebarProfileCard.addEventListener("click", openPatientProfileEditor);
+}
+if (DOM.btnCompleteProfileReminder) {
+  DOM.btnCompleteProfileReminder.addEventListener("click", openPatientProfileEditor);
 }
 
 // ─── VIEW 1: Overview Controller ──────────────────────────────────────────────
@@ -775,6 +940,7 @@ async function runPatientLiveSync() {
   if (isLiveSyncingPatient) return;
   isLiveSyncingPatient = true;
   try {
+    await loadPatientNotifications();
     if (AppState.activeView === "appointments") {
       await loadAppointmentsData(true);
     } else if (AppState.activeView === "queue") {
@@ -794,6 +960,9 @@ async function initializePatientPortal() {
 
   const isAuthorized = await verifyPatientSession();
   if (!isAuthorized) return;
+
+  setupPatientNotifications();
+  await loadPatientNotifications();
 
   // Run live sync every 2 seconds for patient status updates
   setInterval(runPatientLiveSync, 2000);

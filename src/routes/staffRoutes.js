@@ -1,11 +1,14 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const User = require("../models/User");
 const Appointment = require("../models/Appointment");
 const QueueEntry = require("../models/QueueEntry");
+const Notification = require("../models/Notification");
 const {
   requireLogin,
   requireStaff
 } = require("../middleware/authMiddleware");
+const { formatUserProfile } = require("../utils/userProfile");
 
 const router = express.Router();
 
@@ -18,13 +21,7 @@ router.get("/me", async (req, res) => {
   try {
     return res.json({
       success: true,
-      data: {
-        id: req.user._id,
-        fullName: req.user.fullName,
-        email: req.user.email,
-        role: req.user.role,
-        phone: req.user.phone
-      }
+      data: formatUserProfile(req.user)
     });
   } catch (error) {
     console.error("Staff profile error:", error.message);
@@ -125,9 +122,8 @@ router.get("/patients", async (req, res) => {
 
     const [patients, totalPatients] = await Promise.all([
       User.find(query)
-        .select("fullName email phone createdAt isActive")
-        .sort({ fullName: 1 })
-        .limit(100),
+        .select("fullName email phone avatar age gender address bloodType createdAt isActive")
+        .sort({ fullName: 1 }),
       User.countDocuments({ role: "Patient", isActive: true })
     ]);
 
@@ -143,6 +139,52 @@ router.get("/patients", async (req, res) => {
       success: false,
       message: "Failed to search patients."
     });
+  }
+});
+
+router.get("/notifications", async (req, res) => {
+  try {
+    const filter = { recipientUserId: req.user._id, recipientRole: "Staff" };
+    const [notifications, unreadCount] = await Promise.all([
+      Notification.find(filter).sort({ createdAt: -1 }).limit(30),
+      Notification.countDocuments({ ...filter, isRead: false })
+    ]);
+    return res.json({ success: true, notifications, unreadCount });
+  } catch (error) {
+    console.error("Fetch staff notifications error:", error.message);
+    return res.status(500).json({ success: false, message: "Failed to fetch notifications." });
+  }
+});
+
+router.patch("/notifications/:id/read", async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ success: false, message: "Invalid notification ID." });
+    }
+    const filter = { _id: id, recipientUserId: req.user._id, recipientRole: "Staff" };
+    const notification = await Notification.findOneAndUpdate(filter, { $set: { isRead: true } }, { new: true });
+    if (!notification) {
+      return res.status(404).json({ success: false, message: "Notification not found." });
+    }
+    const unreadCount = await Notification.countDocuments({ recipientUserId: req.user._id, recipientRole: "Staff", isRead: false });
+    return res.json({ success: true, notification, unreadCount });
+  } catch (error) {
+    console.error("Update staff notification error:", error.message);
+    return res.status(500).json({ success: false, message: "Failed to update notification." });
+  }
+});
+
+router.patch("/notifications/read-all", async (req, res) => {
+  try {
+    await Notification.updateMany(
+      { recipientUserId: req.user._id, recipientRole: "Staff", isRead: false },
+      { $set: { isRead: true } }
+    );
+    return res.json({ success: true, unreadCount: 0 });
+  } catch (error) {
+    console.error("Mark staff notifications read error:", error.message);
+    return res.status(500).json({ success: false, message: "Failed to update notifications." });
   }
 });
 

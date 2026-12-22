@@ -4,6 +4,14 @@ const bcrypt = require("bcryptjs");
 const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const Notification = require("../models/Notification");
+const { requireLogin } = require("../middleware/authMiddleware");
+const {
+  ALLOWED_GENDERS,
+  ALLOWED_BLOOD_TYPES,
+  computeAgeFromDob,
+  validateAvatarValue,
+  formatUserProfile
+} = require("../utils/userProfile");
 
 const router = express.Router();
 
@@ -70,15 +78,24 @@ router.post("/google", async (req, res) => {
         });
       }
 
-      // Link googleId or update avatar if newly signing in via Google
+      // Link googleId and keep Google profile picture synced unless user uploaded custom photo/preset
       let needsSave = false;
       if (!user.googleId) {
         user.googleId = payload.sub;
         needsSave = true;
       }
-      if (!user.avatar && payload.picture) {
-        user.avatar = payload.picture;
+      if (payload.picture && user.googlePicture !== payload.picture) {
+        user.googlePicture = payload.picture;
         needsSave = true;
+      }
+      if (
+        payload.picture &&
+        (!user.avatar || user.avatar.startsWith("https://lh3.googleusercontent.com"))
+      ) {
+        if (user.avatar !== payload.picture) {
+          user.avatar = payload.picture;
+          needsSave = true;
+        }
       }
       if (needsSave) {
         await user.save();
@@ -90,6 +107,7 @@ router.post("/google", async (req, res) => {
         email: normalizedEmail,
         googleId: payload.sub,
         avatar: payload.picture || "",
+        googlePicture: payload.picture || "",
         role: "Patient"
       });
 
@@ -150,13 +168,7 @@ router.post("/google", async (req, res) => {
         return res.json({
           success: true,
           message: "Google sign-in successful.",
-          data: {
-            id: user._id,
-            fullName: user.fullName,
-            email: user.email,
-            role: user.role,
-            avatar: user.avatar
-          }
+          data: formatUserProfile(user)
         });
       });
     });
@@ -334,12 +346,7 @@ router.post("/login", async (req, res) => {
         return res.json({
           success: true,
           message: "Login successful.",
-          data: {
-            id: user._id,
-            fullName: user.fullName,
-            email: user.email,
-            role: user.role
-          }
+          data: formatUserProfile(user)
         });
       });
     });
@@ -382,12 +389,7 @@ router.get("/me", async (req, res) => {
 
     return res.json({
       success: true,
-      data: {
-        id: user._id,
-        fullName: user.fullName,
-        email: user.email,
-        role: user.role
-      }
+      data: formatUserProfile(user)
     });
   } catch (error) {
     console.error("Session check error:", error.message);
@@ -395,6 +397,150 @@ router.get("/me", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Could not check login session."
+    });
+  }
+});
+
+// UPDATE PROFILE: Allow logged-in Patient, Staff, or Admin to update profile picture & personal details
+router.put("/profile", requireLogin, async (req, res) => {
+  try {
+    const user = req.user;
+    const {
+      fullName,
+      phone,
+      dateOfBirth,
+      age,
+      gender,
+      address,
+      bloodType,
+      emergencyContactName,
+      emergencyContactPhone,
+      specialization,
+      bio,
+      avatar
+    } = req.body || {};
+
+    if (fullName !== undefined) {
+      if (typeof fullName !== "string" || fullName.trim().length < 2) {
+        return res.status(400).json({
+          success: false,
+          message: "Full name must be at least 2 characters."
+        });
+      }
+      user.fullName = fullName.trim().slice(0, 100);
+    }
+
+    if (phone !== undefined) {
+      user.phone = typeof phone === "string" ? phone.trim().slice(0, 30) : "";
+    }
+
+    if (gender !== undefined) {
+      const cleanGender = typeof gender === "string" ? gender.trim() : "";
+      if (!ALLOWED_GENDERS.has(cleanGender)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid gender selection."
+        });
+      }
+      user.gender = cleanGender;
+    }
+
+    if (address !== undefined) {
+      user.address = typeof address === "string" ? address.trim().slice(0, 300) : "";
+    }
+
+    if (bloodType !== undefined) {
+      const cleanBlood = typeof bloodType === "string" ? bloodType.trim() : "";
+      if (!ALLOWED_BLOOD_TYPES.has(cleanBlood)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid blood type selection."
+        });
+      }
+      user.bloodType = cleanBlood;
+    }
+
+    if (emergencyContactName !== undefined) {
+      user.emergencyContactName =
+        typeof emergencyContactName === "string"
+          ? emergencyContactName.trim().slice(0, 100)
+          : "";
+    }
+
+    if (emergencyContactPhone !== undefined) {
+      user.emergencyContactPhone =
+        typeof emergencyContactPhone === "string"
+          ? emergencyContactPhone.trim().slice(0, 30)
+          : "";
+    }
+
+    if (dateOfBirth !== undefined) {
+      if (!dateOfBirth) {
+        user.dateOfBirth = null;
+      } else {
+        const parsedDob = new Date(dateOfBirth);
+        if (Number.isNaN(parsedDob.getTime()) || parsedDob > new Date()) {
+          return res.status(400).json({
+            success: false,
+            message: "Please provide a valid past date of birth."
+          });
+        }
+        user.dateOfBirth = parsedDob;
+        const derivedAge = computeAgeFromDob(parsedDob);
+        if (derivedAge !== null) {
+          user.age = derivedAge;
+        }
+      }
+    }
+
+    if (age !== undefined && (!dateOfBirth || dateOfBirth === "")) {
+      if (age === null || age === "") {
+        user.age = null;
+      } else {
+        const numericAge = Number(age);
+        if (!Number.isInteger(numericAge) || numericAge < 0 || numericAge > 130) {
+          return res.status(400).json({
+            success: false,
+            message: "Age must be a whole number between 0 and 130."
+          });
+        }
+        user.age = numericAge;
+      }
+    }
+
+    if (["Admin", "Staff"].includes(user.role)) {
+      if (specialization !== undefined) {
+        user.specialization =
+          typeof specialization === "string" ? specialization.trim().slice(0, 120) : "";
+      }
+      if (bio !== undefined) {
+        user.bio = typeof bio === "string" ? bio.trim().slice(0, 400) : "";
+      }
+    }
+
+    if (avatar !== undefined) {
+      const check = validateAvatarValue(avatar);
+      if (!check.valid) {
+        return res.status(400).json({
+          success: false,
+          message: check.message
+        });
+      }
+      user.avatar = check.value;
+    }
+
+    await user.save();
+
+    return res.json({
+      success: true,
+      message: "Profile updated successfully.",
+      data: formatUserProfile(user)
+    });
+  } catch (error) {
+    console.error("Profile update error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update profile."
     });
   }
 });

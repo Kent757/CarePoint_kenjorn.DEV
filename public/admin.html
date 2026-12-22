@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/admin.css">
   <link rel="stylesheet" href="/css/info-modal.css">
+  <link rel="stylesheet" href="/css/profile-modal.css">
 
   <!-- Lucide Icons (Local offline copy) -->
   <script src="/js/lucide.min.js"></script>
@@ -104,11 +105,11 @@
 
       <!-- Sidebar Bottom Profile & Logout -->
       <div class="admin-sidebar-footer">
-        <div class="sidebar-profile-card">
+        <div class="sidebar-profile-card cp-clickable-profile" id="sidebar-profile-card" role="button" tabindex="0" title="Edit My Profile">
           <div class="profile-avatar-circle" id="sidebar-avatar-initial">A</div>
           <div class="profile-info">
             <p class="profile-name" id="sidebar-admin-name">admin</p>
-            <p class="profile-role">Administrator</p>
+            <p class="profile-role">My Profile &bull; Admin</p>
           </div>
         </div>
 
@@ -191,9 +192,10 @@
           </div>
 
           <!-- Admin Profile Pill -->
-          <div class="topbar-user-dropdown" id="topbar-profile-btn" role="button" tabindex="0">
+          <div class="topbar-user-dropdown cp-clickable-profile" id="topbar-profile-btn" role="button" tabindex="0" title="View & Edit My Profile">
             <div class="topbar-avatar-tiny" id="topbar-avatar-initial">A</div>
             <span class="topbar-username" id="topbar-admin-name">admin</span>
+            <span class="cp-profile-incomplete-dot" id="profile-incomplete-dot" title="Complete your profile details"></span>
             <i data-lucide="chevron-down"></i>
           </div>
         </div>
@@ -1106,6 +1108,7 @@
   </div>
 
   <!-- Main Admin Logic -->
+  <script src="/js/profile-modal.js"></script>
   <script src="/js/admin.js"></script>
   <script src="/js/info-modal.js"></script>
 </body>

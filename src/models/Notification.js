@@ -30,8 +30,14 @@ const notificationSchema = new mongoose.Schema(
     },
     recipientRole: {
       type: String,
-      enum: ["Admin", "Staff", "All"],
+      enum: ["Admin", "Staff", "Patient", "All"],
       default: "Admin"
+    },
+    recipientUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true
     }
   },
   {

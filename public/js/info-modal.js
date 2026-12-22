@@ -362,6 +362,12 @@
       const container = document.createElement("div");
       container.innerHTML = MODAL_HTML;
       document.body.appendChild(container.firstElementChild);
+      if (document.body.classList.contains("patient-body")) {
+        document.getElementById("tab-btn-info")?.remove();
+        document.getElementById("cp-panel-info")?.remove();
+        const subtitle = document.querySelector("#carepoint-info-overlay .cp-info-title-group p");
+        if (subtitle) subtitle.textContent = "Official Policies, Privacy Guidelines & Help";
+      }
       bindModalEvents();
     }
     if (window.lucide && typeof window.lucide.createIcons === "function") {
@@ -371,7 +377,9 @@
 
   // Switch to specific tab
   function switchTab(tabKey) {
-    const validTabs = ["policy", "privacy", "help", "info"];
+    const validTabs = document.body.classList.contains("patient-body")
+      ? ["policy", "privacy", "help"]
+      : ["policy", "privacy", "help", "info"];
     if (!validTabs.includes(tabKey)) tabKey = "policy";
 
     const overlay = document.getElementById("carepoint-info-overlay");

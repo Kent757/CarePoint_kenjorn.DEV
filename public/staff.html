@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/staff.css">
   <link rel="stylesheet" href="/css/info-modal.css">
+  <link rel="stylesheet" href="/css/profile-modal.css">
 
   <!-- Lucide Icons (Local offline copy) -->
   <script src="/js/lucide.min.js"></script>
@@ -87,11 +88,11 @@
 
       <!-- Sidebar Bottom Profile & Logout -->
       <div class="staff-sidebar-footer">
-        <div class="sidebar-profile-card">
+        <div class="sidebar-profile-card cp-clickable-profile" id="sidebar-profile-card" role="button" tabindex="0" title="Edit My Profile">
           <div class="profile-avatar-circle" id="sidebar-avatar-initial">S</div>
           <div class="profile-info">
             <p class="profile-name" id="sidebar-staff-name">Staff Member</p>
-            <p class="profile-role" id="sidebar-staff-role">Staff Account</p>
+            <p class="profile-role" id="sidebar-staff-role">My Profile &bull; Staff</p>
           </div>
         </div>
 
@@ -118,10 +119,29 @@
         </div>
 
         <div class="topbar-right">
+          <div class="staff-notification-wrap">
+            <button class="staff-notification-button" id="staff-notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="staff-notifications-panel">
+              <i data-lucide="bell"></i>
+              <span class="staff-notification-badge" id="staff-notification-count" hidden>0</span>
+            </button>
+            <section class="staff-notification-panel" id="staff-notifications-panel" aria-label="Notifications" hidden>
+              <header class="staff-notification-header">
+                <div>
+                  <h2>Notifications</h2>
+                  <p id="staff-notification-summary">Appointment requests appear here.</p>
+                </div>
+                <button class="staff-notification-read-all" id="staff-notifications-read-all" type="button">Mark all read</button>
+              </header>
+              <div class="staff-notification-list" id="staff-notification-list" aria-live="polite">
+                <p class="staff-notification-empty">No appointment requests yet.</p>
+              </div>
+            </section>
+          </div>
           <!-- Staff Profile Pill -->
-          <div class="topbar-user-dropdown" id="topbar-profile-btn" role="button" tabindex="0">
+          <div class="topbar-user-dropdown cp-clickable-profile" id="topbar-profile-btn" role="button" tabindex="0" title="View & Edit My Profile">
             <div class="topbar-avatar-tiny" id="topbar-avatar-initial">S</div>
             <span class="topbar-username" id="topbar-staff-name">Staff Member</span>
+            <span class="cp-profile-incomplete-dot" id="profile-incomplete-dot" title="Complete your profile details"></span>
           </div>
         </div>
       </header>
@@ -666,8 +686,8 @@
                   <i data-lucide="search"></i>
                 </div>
                 <div>
-                  <h3 class="card-header-title">Search Registered Patients</h3>
-                  <p class="card-header-subtitle">Look up patients by name, email address, phone number, or patient record ID.</p>
+                  <h3 class="card-header-title">Registered Patients</h3>
+                  <p class="card-header-subtitle">All patient records appear below. Search by name, email address, phone number, or patient record ID to filter the list.</p>
                 </div>
               </div>
               <span id="patient-count-badge" class="status-pill status-waiting">0 Registered Patients</span>
@@ -681,7 +701,7 @@
                   id="patient-search-input"
                   type="search"
                   class="toolbar-search-input"
-                  placeholder="Type patient full name, email, phone number, or ID..."
+                  placeholder="Filter by patient name, email, phone number, or ID..."
                   maxlength="100"
                 >
               </div>
@@ -703,8 +723,8 @@
                 <div class="empty-icon-circle">
                   <i data-lucide="user-search"></i>
                 </div>
-                <h4 class="empty-title">Search for Patient Records</h4>
-                <p class="empty-desc">Enter a name, email address, or phone number above to look up registered patients.</p>
+                <h4 class="empty-title">Loading Patient Records</h4>
+                <p class="empty-desc">All registered patient records will appear here.</p>
               </div>
             </div>
           </div>
@@ -773,6 +793,7 @@
   </div>
 
   <!-- Staff Portal JS -->
+  <script src="/js/profile-modal.js"></script>
   <script src="/js/staff.js"></script>
   <script src="/js/info-modal.js"></script>
 </body>

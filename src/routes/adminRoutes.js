@@ -9,8 +9,13 @@ const {
   requireLogin,
   requireAdmin
 } = require("../middleware/authMiddleware");
+const { formatUserProfile } = require("../utils/userProfile");
 
 const router = express.Router();
+const adminNotificationFilter = {
+  recipientUserId: null,
+  recipientRole: { $in: ["Admin", "Staff", "All"] }
+};
 
 // All routes in this file require an active Admin session.
 router.use(requireLogin, requireAdmin);
@@ -74,7 +79,7 @@ router.get("/overview-stats", async (req, res) => {
         .sort({ priority: 1, createdAt: 1 })
         .limit(5),
       Appointment.find()
-        .populate("patient", "fullName email phone")
+        .populate("patient", "fullName email phone avatar")
         .sort({ appointmentDate: 1 })
         .limit(5)
     ]);
@@ -159,7 +164,7 @@ router.get("/staff", async (req, res) => {
         admins: adminCount,
         staff: staffCount
       },
-      staff: staffList
+      staff: staffList.map((s) => formatUserProfile(s))
     });
   } catch (error) {
     console.error("Staff list error:", error.message);
@@ -384,13 +389,84 @@ router.patch("/staff/:id", async (req, res) => {
   }
 });
 
+// ─── GET /api/admin/profile-lookup ────────────────────────────────────────────
+// Inspect full profile details + appointments + queue history for any user or walk-in patient
+router.get("/profile-lookup", async (req, res) => {
+  try {
+    const { userId = "", name = "" } = req.query;
+    let user = null;
+
+    if (userId && mongoose.isValidObjectId(userId)) {
+      user = await User.findById(userId);
+    }
+
+    const cleanName = typeof name === "string" ? name.trim() : "";
+    if (!user && cleanName) {
+      const escaped = cleanName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      user = await User.findOne({
+        fullName: { $regex: new RegExp(`^${escaped}$`, "i") }
+      });
+    }
+
+    if (user) {
+      const escapedUserName = user.fullName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const [appointments, queueHistory] = await Promise.all([
+        Appointment.find({ patient: user._id })
+          .sort({ appointmentDate: -1 })
+          .limit(10),
+        QueueEntry.find({
+          patientName: { $regex: new RegExp(`^${escapedUserName}$`, "i") }
+        })
+          .sort({ createdAt: -1 })
+          .limit(10)
+      ]);
+
+      return res.json({
+        success: true,
+        registered: true,
+        user: formatUserProfile(user),
+        appointments,
+        queueHistory
+      });
+    }
+
+    if (cleanName) {
+      const escaped = cleanName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const queueHistory = await QueueEntry.find({
+        patientName: { $regex: new RegExp(`^${escaped}$`, "i") }
+      })
+        .sort({ createdAt: -1 })
+        .limit(10);
+
+      return res.json({
+        success: true,
+        registered: false,
+        walkInName: cleanName,
+        appointments: [],
+        queueHistory
+      });
+    }
+
+    return res.status(404).json({
+      success: false,
+      message: "User profile could not be found."
+    });
+  } catch (error) {
+    console.error("Profile lookup error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load user profile."
+    });
+  }
+});
+
 // â”€â”€â”€ NOTIFICATIONS API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 // GET /api/admin/notifications
 // Retrieve all admin notifications, with auto-seed if none exist
 router.get("/notifications", async (req, res) => {
   try {
-    let count = await Notification.countDocuments();
+    let count = await Notification.countDocuments(adminNotificationFilter);
 
     // Auto-seed initial 3 notifications if collection is empty
     if (count === 0) {
@@ -423,8 +499,8 @@ router.get("/notifications", async (req, res) => {
     }
 
     const [notifications, unreadCount] = await Promise.all([
-      Notification.find().sort({ createdAt: -1 }).limit(50),
-      Notification.countDocuments({ isRead: false })
+      Notification.find(adminNotificationFilter).sort({ createdAt: -1 }).limit(50),
+      Notification.countDocuments({ ...adminNotificationFilter, isRead: false })
     ]);
 
     return res.json({
@@ -454,7 +530,7 @@ router.patch("/notifications/:id/read", async (req, res) => {
       });
     }
 
-    const notif = await Notification.findById(id);
+    const notif = await Notification.findOne({ _id: id, ...adminNotificationFilter });
     if (!notif) {
       return res.status(404).json({
         success: false,
@@ -465,7 +541,7 @@ router.patch("/notifications/:id/read", async (req, res) => {
     notif.isRead = req.body.isRead !== undefined ? Boolean(req.body.isRead) : true;
     await notif.save();
 
-    const unreadCount = await Notification.countDocuments({ isRead: false });
+    const unreadCount = await Notification.countDocuments({ ...adminNotificationFilter, isRead: false });
 
     return res.json({
       success: true,
@@ -486,7 +562,7 @@ router.patch("/notifications/:id/read", async (req, res) => {
 // Mark all notifications as read
 router.patch("/notifications/mark-all-read", async (req, res) => {
   try {
-    await Notification.updateMany({ isRead: false }, { $set: { isRead: true } });
+    await Notification.updateMany({ ...adminNotificationFilter, isRead: false }, { $set: { isRead: true } });
     return res.json({
       success: true,
       message: "All notifications marked as read.",
@@ -513,7 +589,7 @@ router.delete("/notifications/:id", async (req, res) => {
       });
     }
 
-    const notif = await Notification.findByIdAndDelete(id);
+    const notif = await Notification.findOneAndDelete({ _id: id, ...adminNotificationFilter });
     if (!notif) {
       return res.status(404).json({
         success: false,
@@ -521,7 +597,7 @@ router.delete("/notifications/:id", async (req, res) => {
       });
     }
 
-    const unreadCount = await Notification.countDocuments({ isRead: false });
+    const unreadCount = await Notification.countDocuments({ ...adminNotificationFilter, isRead: false });
 
     return res.json({
       success: true,
@@ -541,7 +617,7 @@ router.delete("/notifications/:id", async (req, res) => {
 // Clear all notifications
 router.delete("/notifications", async (req, res) => {
   try {
-    await Notification.deleteMany({});
+    await Notification.deleteMany(adminNotificationFilter);
     return res.json({
       success: true,
       message: "All notifications cleared.",

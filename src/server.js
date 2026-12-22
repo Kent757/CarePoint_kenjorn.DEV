@@ -58,6 +58,8 @@ app.use(
 );
 
 // ─── Body Parsers ─────────────────────────────────────────────────────────────
+// Allow slightly larger payloads specifically for compressed base64 profile photos.
+app.use("/api/auth/profile", express.json({ limit: "512kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: false, limit: "10kb" }));
 
@@ -112,8 +114,11 @@ app.use(express.static(path.join(__dirname, "../public")));
 app.use("/api/auth", loginRateLimiter, authRoutes);
 app.use("/api/queue", queueRoutes);
 app.use("/api/appointments", appointmentRoutes);
-app.use("/api/admin", adminRoutes);
+// Mount the staff-accessible appointment endpoints before the admin router.
+// The admin router has a router-wide Admin guard that would otherwise catch
+// /api/admin/appointments requests before their Staff/Admin guard runs.
 app.use("/api/admin/appointments", adminAppointmentRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/staff", staffRoutes);
 
 // ─── Health Check ─────────────────────────────────────────────────────────────

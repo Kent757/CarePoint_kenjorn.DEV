@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/patient.css">
   <link rel="stylesheet" href="/css/info-modal.css">
+  <link rel="stylesheet" href="/css/profile-modal.css">
 
   <!-- Lucide Icons (Local offline copy) -->
   <script src="/js/lucide.min.js"></script>
@@ -73,20 +74,16 @@
           <span>Help & FAQs</span>
         </a>
 
-        <a class="patient-nav-item" href="#info" data-open-modal="info">
-          <i data-lucide="info"></i>
-          <span>System Info</span>
-        </a>
 
       </nav>
 
       <!-- Sidebar Bottom Profile & Logout -->
       <div class="patient-sidebar-footer">
-        <div class="sidebar-profile-card">
+        <div class="sidebar-profile-card cp-clickable-profile" id="sidebar-profile-card" role="button" tabindex="0" title="Edit My Profile">
           <div class="profile-avatar-circle" id="sidebar-avatar-initial">P</div>
           <div class="profile-info">
             <p class="profile-name" id="sidebar-patient-name">Patient</p>
-            <p class="profile-role">Patient Account</p>
+            <p class="profile-role">My Profile &bull; Patient</p>
           </div>
         </div>
 
@@ -111,10 +108,29 @@
         </div>
 
         <div class="topbar-right">
+          <div class="patient-notification-wrap">
+            <button class="patient-notification-button" id="patient-notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="patient-notifications-panel">
+              <i data-lucide="bell"></i>
+              <span class="patient-notification-badge" id="patient-notification-count" hidden>0</span>
+            </button>
+            <section class="patient-notification-panel" id="patient-notifications-panel" aria-label="Notifications" hidden>
+              <header class="patient-notification-header">
+                <div>
+                  <h2>Notifications</h2>
+                  <p id="patient-notification-summary">Appointment updates appear here.</p>
+                </div>
+                <button class="patient-notification-read-all" id="patient-notifications-read-all" type="button">Mark all read</button>
+              </header>
+              <div class="patient-notification-list" id="patient-notification-list" aria-live="polite">
+                <p class="patient-notification-empty">No appointment updates yet.</p>
+              </div>
+            </section>
+          </div>
           <!-- Profile Badge -->
-          <div class="topbar-user-dropdown" id="topbar-profile-pill">
+          <div class="topbar-user-dropdown cp-clickable-profile" id="topbar-profile-pill" role="button" tabindex="0" title="View & Edit My Profile">
             <div class="topbar-avatar-tiny" id="topbar-avatar-initial">P</div>
             <span class="topbar-username" id="topbar-patient-name">Patient</span>
+            <span class="cp-profile-incomplete-dot" id="profile-incomplete-dot" title="Complete your profile details"></span>
           </div>
         </div>
       </header>
@@ -124,6 +140,14 @@
 
         <!-- Global Toast Alert -->
         <div id="patient-toast-message" class="patient-toast-message" role="alert" aria-live="polite"></div>
+
+        <!-- Soft Incomplete Profile Reminder -->
+        <div id="patient-profile-reminder" class="cp-profile-reminder">
+          <div class="cp-profile-reminder-text">
+            <strong>Complete your patient profile:</strong> Add your mobile number, age/birthday, and home address for faster clinic check-ins.
+          </div>
+          <button type="button" class="cp-profile-reminder-btn" id="btn-complete-profile-reminder">Update Profile</button>
+        </div>
 
         <!-- ==================================================================
              VIEW 1: OVERVIEW (Patient Dashboard Overview)
@@ -331,15 +355,11 @@
         <!-- ==================================================================
              VIEW 2: MY APPOINTMENTS (Dedicated Page)
              ================================================================== -->
-        <section id="view-appointments" class="tab-view" aria-labelledby="appointments-heading">
+        <section id="view-appointments" class="tab-view" aria-labelledby="topbar-page-title">
           
-          <div class="page-header-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px;">
-            <div>
-              <h2 id="appointments-heading" style="font-size: 22px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;">My Clinic Appointments</h2>
-              <p style="font-size: 13.5px; color: #64748b; margin: 0;">Schedule new visits and monitor the status of your clinic appointments.</p>
-            </div>
+          <div class="page-header-row patient-appointments-toolbar" style="display: flex; align-items: center; justify-content: flex-end; margin-bottom: 22px;">
             <button class="btn-primary" id="btn-toggle-booking-form" type="button">
-              <i data-lucide="plus"></i>
+              <i data-lucide="calendar-plus"></i>
               <span>Book Appointment</span>
             </button>
           </div>
@@ -501,6 +521,7 @@
   </div>
 
   <!-- Patient Portal Controller -->
+  <script src="/js/profile-modal.js"></script>
   <script src="/js/patient.js"></script>
   <script src="/js/info-modal.js"></script>
 </body>

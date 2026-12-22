@@ -413,8 +413,8 @@ body.admin-body {
   position: absolute;
   top: calc(100% + 12px);
   right: 0;
-  width: 440px;
-  max-width: calc(100vw - 32px);
+  width: 560px;
+  max-width: calc(100vw - 24px);
   background: #ffffff;
   border: 1px solid var(--admin-border);
   border-radius: 16px;
@@ -443,10 +443,11 @@ body.admin-body {
 }
 
 .notifications-header {
-  padding: 16px 18px 12px;
+  padding: 16px 18px 14px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
   border-bottom: 1px solid var(--admin-border-subtle);
   background: #ffffff;
 }
@@ -454,6 +455,7 @@ body.admin-body {
 .notif-header-title-wrap {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
 }
 
@@ -480,14 +482,15 @@ body.admin-body {
 .notif-header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .notif-action-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  padding: 7px 11px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
@@ -496,6 +499,7 @@ body.admin-body {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .notif-action-btn:hover {
@@ -583,7 +587,7 @@ body.admin-body {
 
 /* Notification List */
 .notifications-list {
-  max-height: 380px;
+  max-height: min(460px, calc(100vh - 250px));
   overflow-y: auto;
   padding: 4px 0;
 }
@@ -600,7 +604,7 @@ body.admin-body {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 13px 18px;
+  padding: 15px 18px;
   border-bottom: 1px solid var(--admin-border-subtle);
   position: relative;
   transition: background 0.15s ease;
@@ -612,7 +616,8 @@ body.admin-body {
 }
 
 .notification-item.unread {
-  background: #f4f8ff;
+  background: linear-gradient(90deg, #eef5ff 0, #f7faff 100%);
+  box-shadow: inset 3px 0 #3b82f6;
 }
 
 .notification-item.unread:hover {
@@ -706,7 +711,7 @@ body.admin-body {
 }
 
 .notif-item-message {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--admin-text-muted);
   line-height: 1.45;
   margin: 0 0 8px 0;
@@ -723,7 +728,7 @@ body.admin-body {
   background: #ffffff;
   border: 1px solid var(--admin-border);
   border-radius: 6px;
-  padding: 3px 8px;
+  padding: 5px 9px;
   font-size: 11.5px;
   font-weight: 600;
   color: var(--admin-text-muted);
@@ -794,7 +799,7 @@ body.admin-body {
 
 /* Footer */
 .notifications-footer {
-  padding: 10px 16px;
+  padding: 12px 18px;
   background: #f8fafc;
   border-top: 1px solid var(--admin-border);
   display: flex;
@@ -2154,5 +2159,26 @@ body.admin-body {
   }
   .admin-content-area {
     padding: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .notifications-dropdown {
+    position: fixed;
+    top: 72px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: none;
+  }
+  .notif-header-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .notifications-list {
+    max-height: calc(100vh - 230px);
+  }
+  .notification-item {
+    padding: 13px 14px;
   }
 }

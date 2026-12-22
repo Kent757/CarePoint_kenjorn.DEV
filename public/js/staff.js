@@ -1,12 +1,12 @@
 "use strict";
 
 /**
- * CarePoint Staff Portal — Master SPA Controller
+ * CarePoint Staff Portal â€” Master SPA Controller
  * Handles single-page hash navigation, live queue management,
  * appointment review & processing, and registered patient search.
  */
 
-// ─── API Endpoints ────────────────────────────────────────────────────────────
+// â”€â”€â”€ API Endpoints â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const API = {
   me: "/api/auth/me",
   logout: "/api/auth/logout",
@@ -16,28 +16,33 @@ const API = {
   allStatuses: "/api/queue/all-statuses",
   callNext: "/api/queue/call-next",
   completeQueue: (id) => `/api/queue/${encodeURIComponent(id)}/complete`,
+  notifications: "/api/staff/notifications",
+  notificationRead: (id) => `/api/staff/notifications/${encodeURIComponent(id)}/read`,
+  notificationsReadAll: "/api/staff/notifications/read-all",
   appointments: "/api/admin/appointments",
   appointmentStatus: (id) => `/api/admin/appointments/${encodeURIComponent(id)}/status`
 };
 
-// ─── Priority Mapping ─────────────────────────────────────────────────────────
+// â”€â”€â”€ Priority Mapping â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const PRIORITY_CONFIG = {
-  1: { label: "1 — Emergency", tagClass: "priority-emergency", short: "Emergency" },
-  2: { label: "2 — Senior Citizen", tagClass: "priority-senior", short: "Senior" },
-  3: { label: "3 — PWD", tagClass: "priority-pwd", short: "PWD" },
-  4: { label: "4 — Regular", tagClass: "priority-regular", short: "Regular" }
+  1: { label: "1 â€” Emergency", tagClass: "priority-emergency", short: "Emergency" },
+  2: { label: "2 â€” Senior Citizen", tagClass: "priority-senior", short: "Senior" },
+  3: { label: "3 â€” PWD", tagClass: "priority-pwd", short: "PWD" },
+  4: { label: "4 â€” Regular", tagClass: "priority-regular", short: "Regular" }
 };
 
-// ─── App State ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ App State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const AppState = {
   currentUser: null,
   activeView: "overview",
   allAppointments: [],
   allQueueEntries: [],
-  currentServing: null
+  currentServing: null,
+  notifications: [],
+  notificationUnreadCount: 0
 };
 
-// ─── DOM References ───────────────────────────────────────────────────────────
+// â”€â”€â”€ DOM References â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const DOM = {
   layout: document.getElementById("staff-layout"),
   sidebar: document.getElementById("staff-sidebar"),
@@ -45,6 +50,12 @@ const DOM = {
   pageTitle: document.getElementById("topbar-page-title"),
   toastMessage: document.getElementById("staff-toast-message"),
   logoutBtn: document.getElementById("logout-button"),
+  notificationButton: document.getElementById("staff-notifications-button"),
+  notificationPanel: document.getElementById("staff-notifications-panel"),
+  notificationCount: document.getElementById("staff-notification-count"),
+  notificationSummary: document.getElementById("staff-notification-summary"),
+  notificationList: document.getElementById("staff-notification-list"),
+  notificationReadAll: document.getElementById("staff-notifications-read-all"),
 
   // User Profile
   sidebarStaffName: document.getElementById("sidebar-staff-name"),
@@ -53,6 +64,9 @@ const DOM = {
   topbarStaffName: document.getElementById("topbar-staff-name"),
   topbarAvatarInitial: document.getElementById("topbar-avatar-initial"),
   bannerStaffName: document.getElementById("banner-staff-name"),
+  topbarProfileBtn: document.getElementById("topbar-profile-btn"),
+  sidebarProfileCard: document.getElementById("sidebar-profile-card"),
+  profileIncompleteDot: document.getElementById("profile-incomplete-dot"),
 
   // Overview
   statTodayAppointments: document.getElementById("stat-today-appointments"),
@@ -119,7 +133,7 @@ const DOM = {
   btnSubmitWalkinModal: document.getElementById("btn-submit-walkin-modal")
 };
 
-// ─── Utilities ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Utilities â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({
@@ -128,7 +142,7 @@ function escapeHTML(value) {
 }
 
 function formatDate(value) {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "Invalid date";
   return d.toLocaleString(undefined, {
@@ -138,10 +152,104 @@ function formatDate(value) {
 }
 
 function formatTimeOnly(value) {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "â€”";
   return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+function formatStaffNotificationTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+async function loadStaffNotifications() {
+  try {
+    const result = await apiRequest(API.notifications);
+    AppState.notifications = Array.isArray(result.notifications) ? result.notifications : [];
+    AppState.notificationUnreadCount = Number(result.unreadCount) || 0;
+    if (DOM.notificationCount) {
+      DOM.notificationCount.textContent = AppState.notificationUnreadCount > 99 ? "99+" : String(AppState.notificationUnreadCount);
+      DOM.notificationCount.hidden = AppState.notificationUnreadCount === 0;
+    }
+    if (DOM.notificationSummary) {
+      DOM.notificationSummary.textContent = AppState.notificationUnreadCount
+        ? `${AppState.notificationUnreadCount} unread appointment request${AppState.notificationUnreadCount === 1 ? "" : "s"}`
+        : "You’re all caught up.";
+    }
+    renderStaffNotifications();
+  } catch (error) {
+    console.warn("Could not load staff notifications:", error.message);
+  }
+}
+
+function renderStaffNotifications() {
+  if (!DOM.notificationList) return;
+  if (!AppState.notifications.length) {
+    DOM.notificationList.innerHTML = '<p class="staff-notification-empty">No appointment requests yet.</p>';
+    return;
+  }
+  DOM.notificationList.innerHTML = AppState.notifications.map((item) => `
+    <button class="staff-notification-item ${item.isRead ? "" : "unread"}" type="button" data-notification-id="${escapeHTML(item._id)}">
+      <span class="staff-notification-icon"><i data-lucide="calendar-clock"></i></span>
+      <span class="staff-notification-copy">
+        <span class="staff-notification-title">${escapeHTML(item.title)}</span>
+        <span class="staff-notification-message">${escapeHTML(item.message)}</span>
+        <span class="staff-notification-time">${escapeHTML(formatStaffNotificationTime(item.createdAt))}</span>
+      </span>
+    </button>
+  `).join("");
+  refreshIcons();
+}
+
+function setupStaffNotifications() {
+  DOM.notificationButton?.addEventListener("click", () => {
+    const opening = DOM.notificationPanel.hidden;
+    DOM.notificationPanel.hidden = !opening;
+    DOM.notificationButton.setAttribute("aria-expanded", String(opening));
+    if (opening) loadStaffNotifications();
+  });
+
+  DOM.notificationReadAll?.addEventListener("click", async () => {
+    if (!AppState.notificationUnreadCount) return;
+    try {
+      await apiRequest(API.notificationsReadAll, { method: "PATCH" });
+      AppState.notifications.forEach((item) => { item.isRead = true; });
+      AppState.notificationUnreadCount = 0;
+      if (DOM.notificationCount) DOM.notificationCount.hidden = true;
+      if (DOM.notificationSummary) DOM.notificationSummary.textContent = "You’re all caught up.";
+      renderStaffNotifications();
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+
+  DOM.notificationList?.addEventListener("click", async (event) => {
+    const element = event.target.closest("[data-notification-id]");
+    if (!element) return;
+    const item = AppState.notifications.find((notification) => notification._id === element.dataset.notificationId);
+    if (item && !item.isRead) {
+      try {
+        await apiRequest(API.notificationRead(item._id), { method: "PATCH" });
+        item.isRead = true;
+        AppState.notificationUnreadCount = Math.max(0, AppState.notificationUnreadCount - 1);
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    }
+    DOM.notificationPanel.hidden = true;
+    DOM.notificationButton.setAttribute("aria-expanded", "false");
+    navigateTo("appointments");
+  });
+
+  document.addEventListener("click", (event) => {
+    if (DOM.notificationPanel && !DOM.notificationPanel.hidden && !event.target.closest(".staff-notification-wrap")) {
+      DOM.notificationPanel.hidden = true;
+      DOM.notificationButton?.setAttribute("aria-expanded", "false");
+    }
+  });
 }
 
 let toastTimer = null;
@@ -189,7 +297,7 @@ function refreshIcons() {
   }
 }
 
-// ─── Single-Page Application (SPA) Router ─────────────────────────────────────
+// â”€â”€â”€ Single-Page Application (SPA) Router â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const VIEW_TITLES = {
   overview: "Dashboard Overview",
@@ -243,6 +351,7 @@ function navigateTo(viewName, updateHash = true) {
     loadAppointmentsData();
   } else if (targetView === "patients") {
     loadPatientsCount();
+    executePatientSearch();
   }
 
   refreshIcons();
@@ -253,7 +362,7 @@ function handleHashChange() {
   navigateTo(rawHash || "overview", false);
 }
 
-// ─── Authentication & User Profile ────────────────────────────────────────────
+// â”€â”€â”€ Authentication & User Profile â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function verifyStaffSession() {
   try {
@@ -265,20 +374,7 @@ async function verifyStaffSession() {
       return false;
     }
 
-    AppState.currentUser = user;
-
-    // Render user profile details
-    const displayName = user.fullName || "Staff Member";
-    const initial = (displayName.trim()[0] || "S").toUpperCase();
-
-    if (DOM.sidebarStaffName) DOM.sidebarStaffName.textContent = displayName;
-    if (DOM.sidebarStaffRole) DOM.sidebarStaffRole.textContent = `${user.role} Account`;
-    if (DOM.sidebarAvatarInitial) DOM.sidebarAvatarInitial.textContent = initial;
-
-    if (DOM.topbarStaffName) DOM.topbarStaffName.textContent = displayName;
-    if (DOM.topbarAvatarInitial) DOM.topbarAvatarInitial.textContent = initial;
-
-    if (DOM.bannerStaffName) DOM.bannerStaffName.textContent = displayName.split(" ")[0] || displayName;
+    syncStaffProfileUI(user);
 
     return true;
   } catch (err) {
@@ -288,7 +384,43 @@ async function verifyStaffSession() {
   }
 }
 
-// ─── View 1: Overview ─────────────────────────────────────────────────────────
+function syncStaffProfileUI(user) {
+  if (!user) return;
+  AppState.currentUser = user;
+
+  const displayName = user.fullName || "Staff Member";
+  const initial = (displayName.trim()[0] || "S").toUpperCase();
+
+  if (DOM.sidebarStaffName) DOM.sidebarStaffName.textContent = displayName;
+  if (DOM.sidebarStaffRole) {
+    DOM.sidebarStaffRole.textContent = user.specialization
+      ? user.specialization
+      : `${user.role} Account`;
+  }
+  if (DOM.topbarStaffName) DOM.topbarStaffName.textContent = displayName;
+  if (DOM.bannerStaffName) DOM.bannerStaffName.textContent = displayName.split(" ")[0] || displayName;
+
+  if (window.CarePointProfile) {
+    window.CarePointProfile.renderAvatar(DOM.sidebarAvatarInitial, user, initial);
+    window.CarePointProfile.renderAvatar(DOM.topbarAvatarInitial, user, initial);
+    if (DOM.profileIncompleteDot) {
+      DOM.profileIncompleteDot.classList.toggle("visible", window.CarePointProfile.isProfileIncomplete(user));
+    }
+  } else {
+    if (DOM.sidebarAvatarInitial) DOM.sidebarAvatarInitial.textContent = initial;
+    if (DOM.topbarAvatarInitial) DOM.topbarAvatarInitial.textContent = initial;
+  }
+}
+
+function openStaffProfileEditor() {
+  if (!window.CarePointProfile || !AppState.currentUser) return;
+  window.CarePointProfile.openMyProfile(AppState.currentUser, (updatedUser) => {
+    syncStaffProfileUI(updatedUser);
+    showToast("Profile updated successfully!", "success");
+  });
+}
+
+// â”€â”€â”€ View 1: Overview â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function loadOverviewData() {
   try {
@@ -354,7 +486,7 @@ async function loadOverviewData() {
   }
 }
 
-// ─── Sound System ─────────────────────────────────────────────────────────────
+// â”€â”€â”€ Sound System â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function playStaffChime() {
   try {
@@ -379,7 +511,7 @@ function playStaffChime() {
   }
 }
 
-// ─── View 2: Queue Management ─────────────────────────────────────────────────
+// â”€â”€â”€ View 2: Queue Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function loadQueueData(silent = false) {
   if (DOM.queueTableBody && !silent) {
@@ -417,7 +549,7 @@ async function loadQueueData(silent = false) {
 
       if (silent && prevWaitingCount > 0 && waitingQueue.length > prevWaitingCount) {
         playStaffChime();
-        showToast("👥 New patient added to queue!", "info");
+        showToast("ðŸ‘¥ New patient added to queue!", "info");
       }
     }
   } catch (err) {
@@ -510,7 +642,7 @@ function renderQueueTable() {
           <button
             type="button"
             class="action-btn-small btn-complete"
-            onclick="callPatientDirectly('${escapeHTML(item._id)}')"
+            data-queue-call-id="${escapeHTML(item._id)}"
             title="Call this patient next"
           >
             <i data-lucide="bell"></i>
@@ -620,7 +752,7 @@ async function registerWalkinPatient(patientName, priority, messageEl, resetForm
   }
 }
 
-// ─── View 3: Appointments ─────────────────────────────────────────────────────
+// â”€â”€â”€ View 3: Appointments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function loadAppointmentsData(silent = false) {
   if (DOM.appointmentsTableBody && !silent) {
@@ -642,7 +774,7 @@ async function loadAppointmentsData(silent = false) {
 
       if (silent && prevCount > 0 && newAppointments.length > prevCount) {
         playStaffChime();
-        showToast("🔔 New appointment request received!", "info");
+        showToast("ðŸ”” New appointment request received!", "info");
       }
     }
   } catch (err) {
@@ -701,6 +833,9 @@ function renderAppointmentsTable() {
 
   DOM.appointmentsTableBody.innerHTML = filtered.map((a) => {
     const patient = a.patient || {};
+    const avatarMarkup = window.CarePointProfile
+      ? window.CarePointProfile.avatarHtml(patient)
+      : "";
     const status = a.status || "Pending";
     const statusHtml = STATUS_PILLS[status] || `<span class="status-pill">${escapeHTML(status)}</span>`;
 
@@ -712,7 +847,8 @@ function renderAppointmentsTable() {
           <button
             type="button"
             class="action-btn-small btn-approve"
-            onclick="updateAppointmentStatus('${escapeHTML(a._id)}', 'Approved')"
+            data-appointment-id="${escapeHTML(a._id)}"
+            data-appointment-status="Approved"
           >
             <i data-lucide="check"></i>
             <span>Approve</span>
@@ -720,7 +856,8 @@ function renderAppointmentsTable() {
           <button
             type="button"
             class="action-btn-small btn-cancel"
-            onclick="updateAppointmentStatus('${escapeHTML(a._id)}', 'Cancelled')"
+            data-appointment-id="${escapeHTML(a._id)}"
+            data-appointment-status="Cancelled"
           >
             <i data-lucide="x"></i>
             <span>Cancel</span>
@@ -733,7 +870,8 @@ function renderAppointmentsTable() {
           <button
             type="button"
             class="action-btn-small btn-complete"
-            onclick="updateAppointmentStatus('${escapeHTML(a._id)}', 'Completed')"
+            data-appointment-id="${escapeHTML(a._id)}"
+            data-appointment-status="Completed"
           >
             <i data-lucide="check-check"></i>
             <span>Complete</span>
@@ -741,7 +879,8 @@ function renderAppointmentsTable() {
           <button
             type="button"
             class="action-btn-small btn-cancel"
-            onclick="updateAppointmentStatus('${escapeHTML(a._id)}', 'Cancelled')"
+            data-appointment-id="${escapeHTML(a._id)}"
+            data-appointment-status="Cancelled"
           >
             <i data-lucide="x"></i>
             <span>Cancel</span>
@@ -753,14 +892,19 @@ function renderAppointmentsTable() {
     return `
       <tr>
         <td>
-          <div style="font-weight: 600; color: var(--staff-text-main);">${escapeHTML(patient.fullName || "Unregistered")}</div>
-          <div style="font-size: 11.5px; color: var(--staff-text-muted);">${escapeHTML(patient.email || patient.phone || "—")}</div>
+          <div class="cp-row-user">
+            ${avatarMarkup}
+            <div>
+              <div style="font-weight: 600; color: var(--staff-text-main);">${escapeHTML(patient.fullName || "Unregistered")}</div>
+              <div style="font-size: 11.5px; color: var(--staff-text-muted);">${escapeHTML(patient.email || patient.phone || "—")}</div>
+            </div>
+          </div>
         </td>
         <td>
           <div style="font-weight: 500;">${formatDate(a.appointmentDate)}</div>
         </td>
         <td style="max-width: 280px; line-height: 1.4; color: #334155;">
-          ${escapeHTML(a.reason || "—")}
+          ${escapeHTML(a.reason || "â€”")}
         </td>
         <td>${statusHtml}</td>
         <td>${actionsHtml}</td>
@@ -788,7 +932,7 @@ window.updateAppointmentStatus = async function(id, newStatus) {
   }
 };
 
-// ─── View 4: Patient Search ───────────────────────────────────────────────────
+// â”€â”€â”€ View 4: Patient Search â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function loadPatientsCount() {
   try {
@@ -805,23 +949,9 @@ async function executePatientSearch() {
   if (!DOM.patientSearchInput || !DOM.patientSearchResults) return;
   const query = DOM.patientSearchInput.value.trim();
 
-  if (!query) {
-    DOM.patientSearchResults.innerHTML = `
-      <div class="staff-empty-state">
-        <div class="empty-icon-circle">
-          <i data-lucide="user-search"></i>
-        </div>
-        <h4 class="empty-title">Search for Patient Records</h4>
-        <p class="empty-desc">Enter a name, email address, or phone number above to look up registered patients.</p>
-      </div>
-    `;
-    refreshIcons();
-    return;
-  }
-
   DOM.patientSearchResults.innerHTML = `
     <div style="padding: 32px; text-align: center; color: var(--staff-text-muted);">
-      Searching patient records...
+      ${query ? "Searching patient records..." : "Loading all patient records..."}
     </div>
   `;
 
@@ -835,8 +965,8 @@ async function executePatientSearch() {
           <div class="empty-icon-circle">
             <i data-lucide="user-x"></i>
           </div>
-          <h4 class="empty-title">No Matching Patients Found</h4>
-          <p class="empty-desc">No registered patients matched "${escapeHTML(query)}". Try another search term.</p>
+          <h4 class="empty-title">${query ? "No Matching Patients Found" : "No Patients Registered Yet"}</h4>
+          <p class="empty-desc">${query ? `No registered patients matched "${escapeHTML(query)}". Try another search term.` : "Registered patient records will appear here."}</p>
         </div>
       `;
       refreshIcons();
@@ -848,19 +978,35 @@ async function executePatientSearch() {
         <table class="staff-data-table">
           <thead>
             <tr>
-              <th>Patient Name</th>
-              <th>Email Address</th>
-              <th>Phone Number</th>
+              <th>Patient</th>
+              <th>Contact &amp; Email</th>
+              <th>Age / Gender / Address</th>
               <th>Registration Date</th>
               <th>Status</th>
             </tr>
           </thead>
           <tbody>
-            ${patients.map((p) => `
+            ${patients.map((p) => {
+              const avatarMarkup = window.CarePointProfile ? window.CarePointProfile.avatarHtml(p) : "";
+              const ageStr = p.age !== null && p.age !== undefined ? `${p.age} yrs` : "â€”";
+              const genderStr = p.gender || "â€”";
+              const addrStr = p.address || "No address";
+              return `
               <tr>
-                <td><strong>${escapeHTML(p.fullName)}</strong></td>
-                <td>${escapeHTML(p.email)}</td>
-                <td>${escapeHTML(p.phone || "—")}</td>
+                <td>
+                  <div class="cp-row-user">
+                    ${avatarMarkup}
+                    <strong>${escapeHTML(p.fullName)}</strong>
+                  </div>
+                </td>
+                <td>
+                  <div>${escapeHTML(p.phone || "No phone")}</div>
+                  <small style="color: var(--staff-text-muted);">${escapeHTML(p.email)}</small>
+                </td>
+                <td>
+                  <div>${escapeHTML(ageStr)} &bull; ${escapeHTML(genderStr)}</div>
+                  <small style="color: var(--staff-text-muted);">${escapeHTML(addrStr)}</small>
+                </td>
                 <td>${formatDate(p.createdAt)}</td>
                 <td>
                   <span class="status-pill status-approved">
@@ -869,7 +1015,8 @@ async function executePatientSearch() {
                   </span>
                 </td>
               </tr>
-            `).join("")}
+            `;
+            }).join("")}
           </tbody>
         </table>
       </div>
@@ -885,7 +1032,7 @@ async function executePatientSearch() {
   }
 }
 
-// ─── Modal & Form Management ──────────────────────────────────────────────────
+// â”€â”€â”€ Modal & Form Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function openWalkinModal() {
   if (DOM.modalWalkin) {
@@ -908,7 +1055,7 @@ function closeWalkinModal() {
   }
 }
 
-// ─── Event Listeners ──────────────────────────────────────────────────────────
+// â”€â”€â”€ Event Listeners â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function setupEventListeners() {
   // Hash Routing
@@ -924,6 +1071,14 @@ function setupEventListeners() {
       }
     });
   });
+
+  // Profile Editor
+  if (DOM.topbarProfileBtn) {
+    DOM.topbarProfileBtn.addEventListener("click", openStaffProfileEditor);
+  }
+  if (DOM.sidebarProfileCard) {
+    DOM.sidebarProfileCard.addEventListener("click", openStaffProfileEditor);
+  }
 
   // Mobile sidebar toggle
   if (DOM.toggleSidebarBtn && DOM.layout) {
@@ -1045,6 +1200,12 @@ function setupEventListeners() {
   }
 
   // Queue Filters
+  if (DOM.queueTableBody) {
+    DOM.queueTableBody.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-queue-call-id]");
+      if (button) window.callPatientDirectly(button.dataset.queueCallId);
+    });
+  }
   if (DOM.queuePriorityFilter) {
     DOM.queuePriorityFilter.addEventListener("change", renderQueueTable);
   }
@@ -1053,6 +1214,12 @@ function setupEventListeners() {
   }
 
   // Appointments View
+  if (DOM.appointmentsTableBody) {
+    DOM.appointmentsTableBody.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-appointment-id][data-appointment-status]");
+      if (button) window.updateAppointmentStatus(button.dataset.appointmentId, button.dataset.appointmentStatus);
+    });
+  }
   if (DOM.appointmentFilter) {
     DOM.appointmentFilter.addEventListener("change", renderAppointmentsTable);
   }
@@ -1086,7 +1253,7 @@ function setupEventListeners() {
   }
 }
 
-// ─── Live Sync Runner ─────────────────────────────────────────────────────────
+// â”€â”€â”€ Live Sync Runner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 let isLiveSyncingStaff = false;
 
@@ -1094,6 +1261,7 @@ async function runStaffLiveSync() {
   if (isLiveSyncingStaff) return;
   isLiveSyncingStaff = true;
   try {
+    await loadStaffNotifications();
     if (AppState.activeView === "appointments") {
       await loadAppointmentsData(true);
     } else if (AppState.activeView === "queue") {
@@ -1108,13 +1276,15 @@ async function runStaffLiveSync() {
   }
 }
 
-// ─── Initialization ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function init() {
   const hasValidSession = await verifyStaffSession();
   if (!hasValidSession) return;
 
   setupEventListeners();
+  setupStaffNotifications();
+  await loadStaffNotifications();
 
   // Run live sync every 1 second (fast auto-update without refresh!)
   setInterval(runStaffLiveSync, 1000);

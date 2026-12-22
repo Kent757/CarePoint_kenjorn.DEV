@@ -17,7 +17,7 @@ router.use(requireLogin, requireStaff);
 router.get("/", async (req, res) => {
   try {
     const appointments = await Appointment.find()
-      .populate("patient", "fullName email phone")
+      .populate("patient", "fullName email phone avatar age gender address")
       .sort({ appointmentDate: 1 });
 
     return res.json({
@@ -98,6 +98,24 @@ router.patch("/:id/status", async (req, res) => {
 
     appointment.status = status;
     await appointment.save();
+
+    if (["Approved", "Cancelled"].includes(status)) {
+      try {
+        const appointmentDate = new Date(appointment.appointmentDate).toLocaleString();
+        await Notification.create({
+          title: status === "Approved" ? "Appointment Approved" : "Appointment Cancelled",
+          message: status === "Approved"
+            ? `Your appointment request for ${appointmentDate} has been approved.`
+            : `Your appointment request for ${appointmentDate} was cancelled by the clinic.`,
+          type: "appointment",
+          link: "#appointments",
+          recipientRole: "Patient",
+          recipientUserId: appointment.patient
+        });
+      } catch (notifErr) {
+        console.warn("Could not create patient appointment notification:", notifErr.message);
+      }
+    }
 
     try {
       const statusIcons = {

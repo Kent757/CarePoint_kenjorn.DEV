@@ -923,47 +923,76 @@
              VIEW 6: SETTINGS (Dedicated Clinic Settings Page)
              ================================================================== -->
         <section id="view-settings" class="tab-view" aria-labelledby="settings-heading">
-          <div class="page-header-row">
+          <div class="page-header-row settings-page-header">
             <div class="page-header-info">
-              <h2 id="settings-heading">Clinic System Settings</h2>
-              <p>Configure general clinic profile, business hours, and queue policy.</p>
+              <span class="settings-eyebrow"><i data-lucide="sliders-horizontal"></i> SYSTEM CONFIGURATION</span>
+              <h2 id="settings-heading">Clinic Settings</h2>
+              <p>Manage the clinic profile, operating schedule, and appointment rules.</p>
             </div>
+            <span class="settings-save-hint"><i data-lucide="lock-keyhole"></i> Admin access only</span>
           </div>
 
-          <div class="admin-card" style="max-width: 720px;">
-            <form id="clinic-settings-form" onsubmit="event.preventDefault(); alert('Settings saved successfully.');">
-              <div class="admin-form-group">
-                <label for="settings-clinic-name">Clinic Name</label>
-                <input type="text" id="settings-clinic-name" class="admin-form-input" value="CarePoint Medical Clinic" required>
-              </div>
+          <div class="settings-layout">
+            <form id="clinic-settings-form" class="settings-form" onsubmit="event.preventDefault(); alert('Settings saved successfully.');">
+              <section class="admin-card settings-card" aria-labelledby="settings-profile-title">
+                <div class="settings-section-heading">
+                  <span class="settings-section-icon settings-icon-blue"><i data-lucide="building-2"></i></span>
+                  <div><h3 id="settings-profile-title">Clinic profile</h3><p>Basic details used across the staff and patient portals.</p></div>
+                </div>
+                <div class="settings-field-grid">
+                  <div class="admin-form-group settings-field-wide">
+                    <label for="settings-clinic-name">Clinic name</label>
+                    <input type="text" id="settings-clinic-name" class="admin-form-input" value="CarePoint Medical Clinic" required>
+                    <small>Shown on appointment and clinic pages.</small>
+                  </div>
+                  <div class="admin-form-group settings-field-wide">
+                    <label for="settings-operating-hours">Operating hours</label>
+                    <input type="text" id="settings-operating-hours" class="admin-form-input" value="Monday – Saturday: 8:00 AM – 5:00 PM">
+                    <small>Include the days and opening hours patients should follow.</small>
+                  </div>
+                </div>
+              </section>
 
-              <div class="admin-form-group">
-                <label for="settings-operating-hours">Operating Hours</label>
-                <input type="text" id="settings-operating-hours" class="admin-form-input" value="Monday – Saturday: 8:00 AM – 5:00 PM">
-              </div>
+              <section class="admin-card settings-card" aria-labelledby="settings-operations-title">
+                <div class="settings-section-heading">
+                  <span class="settings-section-icon settings-icon-violet"><i data-lucide="calendar-clock"></i></span>
+                  <div><h3 id="settings-operations-title">Appointments &amp; queue</h3><p>Set the default slot length and emergency handling policy.</p></div>
+                </div>
+                <div class="settings-field-grid settings-field-columns">
+                  <div class="admin-form-group">
+                    <label for="settings-emergency-policy">Emergency protocol</label>
+                    <select id="settings-emergency-policy" class="admin-form-select">
+                      <option value="immediate" selected>Priority 1: Immediate triage override</option>
+                      <option value="doctor-assigned">Doctor assigned on-call</option>
+                    </select>
+                  </div>
+                  <div class="admin-form-group">
+                    <label for="settings-slot-duration">Appointment slot duration</label>
+                    <select id="settings-slot-duration" class="admin-form-select">
+                      <option value="15">15 minutes</option>
+                      <option value="30" selected>30 minutes</option>
+                      <option value="45">45 minutes</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="settings-policy-note"><i data-lucide="info"></i><span>Emergency priority is handled before regular queue entries.</span></div>
+              </section>
 
-              <div class="admin-form-group">
-                <label for="settings-emergency-policy">Emergency Protocol</label>
-                <select id="settings-emergency-policy" class="admin-form-select">
-                  <option value="immediate" selected>Priority 1: Immediate Triage Override</option>
-                  <option value="doctor-assigned">Doctor Assigned On-Call</option>
-                </select>
+              <div class="settings-form-footer">
+                <span><i data-lucide="shield-check"></i> Review changes before saving.</span>
+                <button type="submit" class="btn-primary"><i data-lucide="save"></i><span>Save settings</span></button>
               </div>
-
-              <div class="admin-form-group">
-                <label for="settings-slot-duration">Appointment Slot Duration</label>
-                <select id="settings-slot-duration" class="admin-form-select">
-                  <option value="15">15 minutes per consultation</option>
-                  <option value="30" selected>30 minutes per consultation</option>
-                  <option value="45">45 minutes per consultation</option>
-                </select>
-              </div>
-
-              <button type="submit" class="btn-primary" style="margin-top: 10px;">
-                <i data-lucide="save"></i>
-                <span>Save System Settings</span>
-              </button>
             </form>
+
+            <aside class="settings-side-card" aria-label="Settings overview">
+              <div class="settings-side-icon"><i data-lucide="activity"></i></div>
+              <span class="settings-side-label">CLINIC OPERATIONS</span>
+              <h3>Keep daily workflows consistent.</h3>
+              <p>These defaults help staff manage patient appointments and urgent queue entries.</p>
+              <div class="settings-side-divider"></div>
+              <div class="settings-side-detail"><i data-lucide="calendar-check-2"></i><span><strong>Appointments</strong><small>Default consultation slots</small></span></div>
+              <div class="settings-side-detail"><i data-lucide="heart-pulse"></i><span><strong>Emergency protocol</strong><small>Priority queue handling</small></span></div>
+            </aside>
           </div>
         </section>
 
@@ -971,49 +1000,46 @@
              VIEW 7: AUDIT LOGS (Dedicated Security Logs Page)
              ================================================================== -->
         <section id="view-audit" class="tab-view" aria-labelledby="audit-heading">
-          <div class="page-header-row">
+          <div class="page-header-row audit-page-header">
             <div class="page-header-info">
-              <h2 id="audit-heading">Audit & Security Activity Logs</h2>
-              <p>Inspect system events, authentication tracking, and administrative actions.</p>
+              <span class="audit-eyebrow"><i data-lucide="shield-check"></i> SECURITY &amp; COMPLIANCE</span>
+              <h2 id="audit-heading">Audit Logs</h2>
+              <p>Review recent authentication events and administrative activity.</p>
             </div>
+            <span class="audit-live-indicator"><span></span> Activity log</span>
           </div>
 
-          <div class="admin-table-container">
-            <table class="admin-data-table">
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Action / Event</th>
-                  <th>User</th>
-                  <th>Role</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="audit-logs-body">
-                <tr>
-                  <td>Today, 8:12 AM</td>
-                  <td>Administrator session verified</td>
-                  <td>admin@gmail.com</td>
-                  <td><span class="status-pill status-approved">Admin</span></td>
-                  <td><span class="status-pill status-completed">Success</span></td>
-                </tr>
-                <tr>
-                  <td>Today, 8:05 AM</td>
-                  <td>Database connection validated</td>
-                  <td>System Engine</td>
-                  <td><span class="status-pill status-active">Core</span></td>
-                  <td><span class="status-pill status-completed">Active</span></td>
-                </tr>
-                <tr>
-                  <td>Today, 7:50 AM</td>
-                  <td>Daily priority queue sequence active</td>
-                  <td>System Scheduler</td>
-                  <td><span class="status-pill status-active">Queue</span></td>
-                  <td><span class="status-pill status-completed">Ready</span></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="audit-summary-grid" aria-label="Audit log summary">
+            <article class="audit-summary-card"><span class="audit-summary-icon audit-summary-blue"><i data-lucide="list-checks"></i></span><div><span>Events shown</span><strong id="audit-events-count">03</strong></div></article>
+            <article class="audit-summary-card"><span class="audit-summary-icon audit-summary-green"><i data-lucide="circle-check"></i></span><div><span>Successful events</span><strong>03</strong></div></article>
+            <article class="audit-summary-card"><span class="audit-summary-icon audit-summary-violet"><i data-lucide="users-round"></i></span><div><span>Event sources</span><strong>03</strong></div></article>
           </div>
+
+          <section class="admin-card audit-panel" aria-labelledby="audit-events-title">
+            <div class="audit-panel-heading">
+              <div><h3 id="audit-events-title">Recent activity</h3><p>Events currently listed in the audit log.</p></div>
+              <span class="audit-record-count"><i data-lucide="clock-3"></i> Latest records</span>
+            </div>
+            <div class="audit-toolbar">
+              <label class="audit-search"><i data-lucide="search"></i><span class="sr-only">Search audit events</span><input id="audit-search" type="search" placeholder="Search events or users..."></label>
+              <label class="audit-filter-label" for="audit-role-filter">Source</label>
+              <select id="audit-role-filter" class="admin-form-select audit-filter-select" aria-label="Filter audit events by source">
+                <option value="all">All sources</option><option value="admin">Admin</option><option value="core">Core</option><option value="queue">Queue</option>
+              </select>
+            </div>
+            <div class="admin-table-container audit-table-wrap">
+              <table class="admin-data-table audit-data-table">
+                <thead><tr><th>Event</th><th>User / source</th><th>Role</th><th>Time</th><th>Status</th></tr></thead>
+                <tbody id="audit-logs-body">
+                  <tr data-audit-role="admin"><td><span class="audit-event-icon audit-event-blue"><i data-lucide="key-round"></i></span><span class="audit-event-copy"><strong>Administrator session verified</strong><small>Authentication</small></span></td><td><span class="audit-user">admin@gmail.com</span></td><td><span class="audit-role-pill audit-role-admin">Admin</span></td><td><span class="audit-time">Today</span><strong class="audit-time-detail">8:12 AM</strong></td><td><span class="audit-status"><span></span> Success</span></td></tr>
+                  <tr data-audit-role="core"><td><span class="audit-event-icon audit-event-green"><i data-lucide="database-check"></i></span><span class="audit-event-copy"><strong>Database connection validated</strong><small>System health</small></span></td><td><span class="audit-user">System Engine</span></td><td><span class="audit-role-pill audit-role-core">Core</span></td><td><span class="audit-time">Today</span><strong class="audit-time-detail">8:05 AM</strong></td><td><span class="audit-status"><span></span> Active</span></td></tr>
+                  <tr data-audit-role="queue"><td><span class="audit-event-icon audit-event-violet"><i data-lucide="list-ordered"></i></span><span class="audit-event-copy"><strong>Daily priority queue sequence active</strong><small>Queue operations</small></span></td><td><span class="audit-user">System Scheduler</span></td><td><span class="audit-role-pill audit-role-queue">Queue</span></td><td><span class="audit-time">Today</span><strong class="audit-time-detail">7:50 AM</strong></td><td><span class="audit-status"><span></span> Ready</span></td></tr>
+                  <tr id="audit-empty-row" class="audit-empty-row" hidden><td colspan="5">No matching audit events found.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="audit-panel-footer"><i data-lucide="info"></i><span>Only the activity records currently available in this page are shown.</span></div>
+          </section>
         </section>
 
       </div>

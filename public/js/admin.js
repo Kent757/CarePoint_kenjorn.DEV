@@ -1854,6 +1854,35 @@ if (DOM.logoutBtn) {
 
 // ─── Initialization ───────────────────────────────────────────────────────────
 
+const auditSearchInput = document.getElementById("audit-search");
+const auditRoleFilter = document.getElementById("audit-role-filter");
+const auditEventsCount = document.getElementById("audit-events-count");
+const auditEmptyRow = document.getElementById("audit-empty-row");
+
+function filterAuditEvents() {
+  const auditBody = document.getElementById("audit-logs-body");
+  if (!auditBody) return;
+
+  const query = (auditSearchInput?.value || "").trim().toLowerCase();
+  const selectedRole = auditRoleFilter?.value || "all";
+  const auditRows = Array.from(auditBody.querySelectorAll("tr[data-audit-role]"));
+  let visibleCount = 0;
+
+  auditRows.forEach((row) => {
+    const matchesQuery = !query || row.textContent.toLowerCase().includes(query);
+    const matchesRole = selectedRole === "all" || row.dataset.auditRole === selectedRole;
+    const isVisible = matchesQuery && matchesRole;
+    row.hidden = !isVisible;
+    if (isVisible) visibleCount += 1;
+  });
+
+  if (auditEventsCount) auditEventsCount.textContent = String(visibleCount).padStart(2, "0");
+  if (auditEmptyRow) auditEmptyRow.hidden = visibleCount !== 0;
+}
+
+auditSearchInput?.addEventListener("input", filterAuditEvents);
+auditRoleFilter?.addEventListener("change", filterAuditEvents);
+
 let isLiveSyncingAdmin = false;
 
 async function runAdminLiveSync() {

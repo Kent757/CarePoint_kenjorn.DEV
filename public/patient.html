@@ -132,6 +132,10 @@
             <span class="topbar-username" id="topbar-patient-name">Patient</span>
             <span class="cp-profile-incomplete-dot" id="profile-incomplete-dot" title="Complete your profile details"></span>
           </div>
+          <button class="patient-mobile-logout-btn" id="mobile-logout-button" type="button" title="Sign out of CarePoint" aria-label="Sign out of CarePoint">
+            <i data-lucide="log-out"></i>
+            <span>Log out</span>
+          </button>
         </div>
       </header>
 
@@ -403,9 +407,9 @@
           </div>
 
           <!-- Appointments History Card -->
-          <div class="patient-card">
+          <div class="patient-card patient-appointment-history-card">
             
-            <div class="card-header-row" style="margin-bottom: 16px;">
+            <div class="card-header-row patient-appointment-history-header" style="margin-bottom: 16px;">
               <div class="card-header-title-wrap">
                 <div class="card-header-icon" style="background: #eff6ff; color: #2563eb;">
                   <i data-lucide="clipboard-list"></i>
@@ -416,7 +420,7 @@
               </div>
 
               <!-- Filter Toolbar -->
-              <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="patient-appointment-history-tools" style="display: flex; align-items: center; gap: 10px;">
                 <select id="appointment-filter-select" class="form-input" style="height: 38px; padding: 0 12px; font-size: 13px; font-weight: 500; cursor: pointer;">
                   <option value="All">All Appointments</option>
                   <option value="Pending">Pending Review</option>

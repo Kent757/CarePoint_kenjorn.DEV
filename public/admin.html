@@ -819,52 +819,103 @@
              VIEW 5: REPORTS (Dedicated Analytics & Reports Page)
              ================================================================== -->
         <section id="view-reports" class="tab-view" aria-labelledby="reports-heading">
-          <div class="page-header-row">
+          <div class="reports-page-header">
             <div class="page-header-info">
+              <p class="reports-eyebrow"><i data-lucide="activity"></i> CLINIC OPERATIONS</p>
               <h2 id="reports-heading">Clinic Analytics & Operational Reports</h2>
-              <p>Review appointment fulfillment rates, patient volume, and priority queue distribution.</p>
+              <p>Review appointment activity and patient queue data from your clinic records.</p>
             </div>
-            <div class="page-header-actions">
+            <div class="reports-toolbar">
+              <label class="reports-period-control" for="reports-period">
+                <span>Report period</span>
+                <select id="reports-period" class="admin-form-select">
+                  <option value="7">Last 7 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="all">All time</option>
+                </select>
+              </label>
+              <button class="btn-secondary" id="btn-refresh-reports" type="button">
+                <i data-lucide="refresh-cw"></i>
+                <span>Refresh</span>
+              </button>
               <button class="btn-secondary" id="btn-print-report" type="button" onclick="window.print()">
                 <i data-lucide="printer"></i>
-                <span>Print Report</span>
+                <span>Print</span>
               </button>
             </div>
           </div>
 
-          <!-- Reports Summary Cards -->
-          <div class="admin-card" style="margin-bottom: 20px;">
-            <h3 class="card-header-title" style="margin-bottom: 16px;">Queue Efficiency Summary</h3>
-            <div class="admin-stats-grid" style="margin-bottom: 0;">
-              <article class="admin-stat-card card-patients">
-                <div class="stat-card-body">
-                  <div class="stat-card-label">Average Wait Time</div>
-                  <div class="stat-card-value">~14 min</div>
-                  <div class="stat-card-sub">Regular patient consultations</div>
-                </div>
-              </article>
-              <article class="admin-stat-card card-serving">
-                <div class="stat-card-body">
-                  <div class="stat-card-label">Emergency Response</div>
-                  <div class="stat-card-value">&lt; 2 min</div>
-                  <div class="stat-card-sub">Immediate priority intake</div>
-                </div>
-              </article>
-              <article class="admin-stat-card card-completed">
-                <div class="stat-card-body">
-                  <div class="stat-card-label">Appointment Show Rate</div>
-                  <div class="stat-card-value">94.8%</div>
-                  <div class="stat-card-sub">Patients checked-in on time</div>
-                </div>
-              </article>
-              <article class="admin-stat-card card-waiting">
-                <div class="stat-card-body">
-                  <div class="stat-card-label">Daily Capacity</div>
-                  <div class="stat-card-value">120</div>
-                  <div class="stat-card-sub">Consultation ceiling per day</div>
-                </div>
-              </article>
+          <div class="reports-overview-banner">
+            <div class="reports-overview-icon"><i data-lucide="bar-chart-3"></i></div>
+            <div>
+              <strong>Clinic activity overview</strong>
+              <p id="reports-period-caption">Showing records from the last 30 days.</p>
             </div>
+            <span class="reports-updated-at" id="reports-updated-at">Loading clinic records…</span>
+          </div>
+
+          <div class="reports-error" id="reports-error" role="alert" hidden></div>
+
+          <div class="reports-kpi-grid" aria-label="Clinic report summary">
+            <article class="reports-kpi-card report-kpi-blue">
+              <div class="reports-kpi-icon"><i data-lucide="calendar-days"></i></div>
+              <div class="reports-kpi-label">Appointment requests</div>
+              <div class="reports-kpi-value" id="report-total-appointments">—</div>
+              <div class="reports-kpi-note">Created in this period</div>
+            </article>
+            <article class="reports-kpi-card report-kpi-green">
+              <div class="reports-kpi-icon"><i data-lucide="badge-check"></i></div>
+              <div class="reports-kpi-label">Completed appointments</div>
+              <div class="reports-kpi-value" id="report-completed-appointments">—</div>
+              <div class="reports-kpi-note">Marked completed by staff</div>
+            </article>
+            <article class="reports-kpi-card report-kpi-amber">
+              <div class="reports-kpi-icon"><i data-lucide="clock-3"></i></div>
+              <div class="reports-kpi-label">Open appointments</div>
+              <div class="reports-kpi-value" id="report-open-appointments">—</div>
+              <div class="reports-kpi-note">Pending or approved</div>
+            </article>
+            <article class="reports-kpi-card report-kpi-violet">
+              <div class="reports-kpi-icon"><i data-lucide="users-round"></i></div>
+              <div class="reports-kpi-label">Queue entries</div>
+              <div class="reports-kpi-value" id="report-queue-entries">—</div>
+              <div class="reports-kpi-note">Registered in this period</div>
+            </article>
+          </div>
+
+          <div class="reports-analysis-grid">
+            <section class="admin-card reports-panel" aria-labelledby="report-appointment-breakdown-title">
+              <div class="reports-panel-heading">
+                <div>
+                  <h3 id="report-appointment-breakdown-title">Appointment status</h3>
+                  <p>Requests grouped by current status</p>
+                </div>
+                <span class="reports-panel-icon report-panel-blue"><i data-lucide="calendar-check-2"></i></span>
+              </div>
+              <div class="reports-breakdown-list" id="report-appointment-breakdown"></div>
+            </section>
+
+            <section class="admin-card reports-panel" aria-labelledby="report-queue-breakdown-title">
+              <div class="reports-panel-heading">
+                <div>
+                  <h3 id="report-queue-breakdown-title">Queue priority mix</h3>
+                  <p>Entries grouped by priority category</p>
+                </div>
+                <span class="reports-panel-icon report-panel-violet"><i data-lucide="list-filter"></i></span>
+              </div>
+              <div class="reports-breakdown-list" id="report-queue-breakdown"></div>
+            </section>
+          </div>
+
+          <section class="admin-card reports-recent-panel" aria-labelledby="report-recent-title">
+            <div class="reports-panel-heading">
+              <div>
+                <h3 id="report-recent-title">Recent appointment activity</h3>
+                <p>Latest requests received by the clinic</p>
+              </div>
+              <span class="reports-recent-count" id="report-recent-count">0 records</span>
+            </div>
+            <div class="reports-recent-list" id="report-recent-appointments"></div>
           </div>
         </section>
 

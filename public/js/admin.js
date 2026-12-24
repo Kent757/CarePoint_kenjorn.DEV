@@ -318,6 +318,8 @@ function navigateToView(viewId) {
     loadAppointmentsData();
   } else if (viewId === "staff") {
     loadStaffData();
+  } else if (viewId === "reports") {
+    loadReportsData();
   }
 
   // Close mobile sidebar on navigation
@@ -1063,6 +1065,154 @@ if (DOM.quickActionBook) {
 }
 
 // ─── VIEW 4: Staff Management Controller ──────────────────────────────────────
+
+const reportPeriodSelect = document.getElementById("reports-period");
+const reportUpdatedAt = document.getElementById("reports-updated-at");
+const reportError = document.getElementById("reports-error");
+
+function getRecordsForReportPeriod(records) {
+  const selectedPeriod = reportPeriodSelect?.value || "30";
+  if (selectedPeriod === "all") return records;
+
+  const cutoff = Date.now() - Number(selectedPeriod) * 24 * 60 * 60 * 1000;
+  return records.filter((record) => {
+    const createdAt = new Date(record.createdAt).getTime();
+    return Number.isFinite(createdAt) && createdAt >= cutoff;
+  });
+}
+
+function renderReportBreakdown(containerId, rows, total) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  if (total === 0) {
+    container.innerHTML = '<div class="reports-empty-state">No records in this period.</div>';
+    return;
+  }
+
+  container.innerHTML = rows.map((row) => {
+    const percentage = Math.round((row.count / total) * 100);
+    return `
+      <div class="reports-breakdown-row">
+        <div class="reports-breakdown-label-row">
+          <span><i class="reports-breakdown-dot ${row.tone}"></i>${escapeHTML(row.label)}</span>
+          <strong>${row.count}<small>${percentage}%</small></strong>
+        </div>
+        <div class="reports-breakdown-track" role="progressbar" aria-label="${escapeHTML(row.label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${row.count}">
+          <span class="${row.tone}" style="width: ${percentage}%"></span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderReports() {
+  const appointments = getRecordsForReportPeriod(AppState.allAppointments);
+  const queueEntries = getRecordsForReportPeriod(AppState.allQueueEntries);
+  const appointmentCounts = {
+    Pending: 0,
+    Approved: 0,
+    Completed: 0,
+    Cancelled: 0
+  };
+
+  appointments.forEach((appointment) => {
+    if (Object.hasOwn(appointmentCounts, appointment.status)) {
+      appointmentCounts[appointment.status] += 1;
+    }
+  });
+
+  document.getElementById("report-total-appointments").textContent = String(appointments.length);
+  document.getElementById("report-completed-appointments").textContent = String(appointmentCounts.Completed);
+  document.getElementById("report-open-appointments").textContent = String(appointmentCounts.Pending + appointmentCounts.Approved);
+  document.getElementById("report-queue-entries").textContent = String(queueEntries.length);
+
+  if (reportPeriodSelect) {
+    const selectedPeriod = reportPeriodSelect.value;
+    document.getElementById("reports-period-caption").textContent = selectedPeriod === "all"
+      ? "Showing all available appointment and queue records."
+      : `Showing records created in the last ${selectedPeriod} days.`;
+  }
+
+  renderReportBreakdown("report-appointment-breakdown", [
+    { label: "Pending review", count: appointmentCounts.Pending, tone: "report-fill-amber" },
+    { label: "Approved", count: appointmentCounts.Approved, tone: "report-fill-blue" },
+    { label: "Completed", count: appointmentCounts.Completed, tone: "report-fill-green" },
+    { label: "Cancelled", count: appointmentCounts.Cancelled, tone: "report-fill-red" }
+  ], appointments.length);
+
+  const priorityRows = [
+    { label: "Emergency", priority: 1, tone: "report-fill-red" },
+    { label: "Senior citizen", priority: 2, tone: "report-fill-amber" },
+    { label: "PWD", priority: 3, tone: "report-fill-violet" },
+    { label: "Regular", priority: 4, tone: "report-fill-blue" }
+  ].map((priority) => ({
+    label: priority.label,
+    tone: priority.tone,
+    count: queueEntries.filter((entry) => Number(entry.priority) === priority.priority).length
+  }));
+  renderReportBreakdown("report-queue-breakdown", priorityRows, queueEntries.length);
+
+  const recentContainer = document.getElementById("report-recent-appointments");
+  const recentCount = document.getElementById("report-recent-count");
+  const recentAppointments = [...appointments]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 6);
+
+  if (recentCount) recentCount.textContent = `${recentAppointments.length} shown`;
+  if (recentContainer) {
+    recentContainer.innerHTML = recentAppointments.length
+      ? recentAppointments.map((appointment) => {
+          const patientName = appointment.patient?.fullName || "Patient account";
+          const status = appointment.status || "Pending";
+          const statusClass = {
+            Pending: "status-pending",
+            Approved: "status-approved",
+            Completed: "status-completed",
+            Cancelled: "status-cancelled"
+          }[status] || "status-pending";
+          return `
+            <article class="reports-recent-item">
+              <div class="reports-recent-patient">
+                <span class="reports-recent-avatar">${escapeHTML(patientName.trim().charAt(0).toUpperCase() || "P")}</span>
+                <div><strong>${escapeHTML(patientName)}</strong><span>${escapeHTML(appointment.reason || "General consultation")}</span></div>
+              </div>
+              <div class="reports-recent-date"><span>Appointment</span><strong>${escapeHTML(formatDate(appointment.appointmentDate))}</strong></div>
+              <span class="status-pill ${statusClass}">${escapeHTML(status)}</span>
+            </article>
+          `;
+        }).join("")
+      : '<div class="reports-empty-state">No appointment requests in this period.</div>';
+  }
+
+  renderIcons();
+}
+
+async function loadReportsData() {
+  if (!reportUpdatedAt) return;
+  reportUpdatedAt.textContent = "Refreshing clinic records…";
+  if (reportError) reportError.hidden = true;
+
+  try {
+    const [appointmentResult, queueResult] = await Promise.all([
+      apiRequest(API.appointments),
+      apiRequest(API.queueAll)
+    ]);
+    AppState.allAppointments = Array.isArray(appointmentResult.appointments) ? appointmentResult.appointments : [];
+    AppState.allQueueEntries = Array.isArray(queueResult.data) ? queueResult.data : [];
+    renderReports();
+    reportUpdatedAt.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+  } catch (error) {
+    reportUpdatedAt.textContent = "Unable to refresh";
+    if (reportError) {
+      reportError.textContent = `Could not load report data: ${error.message}`;
+      reportError.hidden = false;
+    }
+  }
+}
+
+if (reportPeriodSelect) reportPeriodSelect.addEventListener("change", renderReports);
+document.getElementById("btn-refresh-reports")?.addEventListener("click", loadReportsData);
 
 async function loadStaffData() {
   if (!DOM.dedicatedStaffTableBody) return;

@@ -324,6 +324,10 @@ body.patient-body {
   gap: 14px;
 }
 
+.patient-mobile-logout-btn {
+  display: none;
+}
+
 .patient-notification-wrap {
   position: relative;
 }
@@ -1305,6 +1309,34 @@ body.patient-body {
   .topbar-username {
     display: none; /* Keep header clean: show only avatar pill on mobile */
   }
+  .topbar-right {
+    gap: 8px;
+  }
+  .patient-mobile-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: 38px;
+    gap: 6px;
+    padding: 0 10px;
+    color: #dc2626;
+    background: #fff7f7;
+    border: 1px solid #fee2e2;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .patient-mobile-logout-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .patient-mobile-logout-btn:active {
+    background: #fee2e2;
+    transform: scale(0.96);
+  }
   .topbar-avatar-tiny {
     width: 34px;
     height: 34px;
@@ -1476,6 +1508,79 @@ body.patient-body {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     border-radius: 14px;
+  }
+
+  /* Appointment history becomes readable cards instead of a clipped table. */
+  .patient-appointment-history-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .patient-appointment-history-tools {
+    width: 100%;
+  }
+  .patient-appointment-history-tools select {
+    flex: 1;
+    min-width: 0;
+  }
+  .patient-appointment-history-card .patient-table-container {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .patient-appointment-history-card .patient-data-table,
+  .patient-appointment-history-card .patient-data-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .patient-appointment-history-card .patient-data-table thead {
+    display: none;
+  }
+  .patient-appointment-history-card .patient-data-table tbody tr {
+    display: block;
+    margin-bottom: 10px;
+    padding: 4px 14px;
+    border: 1px solid var(--patient-border);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+  }
+  .patient-appointment-history-card .patient-data-table tbody tr:hover {
+    background: #ffffff;
+  }
+  .patient-appointment-history-card .patient-data-table tbody td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--patient-border-subtle);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .patient-appointment-history-card .patient-data-table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 34%;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .patient-appointment-history-card .patient-data-table tbody td:last-child {
+    border-bottom: 0;
+  }
+  .patient-appointment-history-card .patient-data-table tbody td[colspan] {
+    display: block;
+    padding: 12px 0;
+    border: 0;
+    text-align: center;
+  }
+  .patient-appointment-history-card .patient-data-table tbody td[colspan]::before {
+    content: none;
   }
 
   /* Fixed Bottom Navigation Bar (GCash & Flutter Style) */

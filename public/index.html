@@ -325,11 +325,18 @@
                   id="signup-password"
                   name="password"
                   type="password"
-                  placeholder="At least 8 characters"
-                  minlength="8"
+                  placeholder="Create a strong password"
+                  minlength="12"
                   autocomplete="new-password"
+                  aria-describedby="signup-password-strength"
                   required
                 >
+              </div>
+              <div class="auth-password-feedback" id="signup-password-feedback" data-strength="empty">
+                <div class="auth-password-meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+                  <span class="auth-password-meter-fill" id="signup-password-meter"></span>
+                </div>
+                <p id="signup-password-strength">Use 12+ characters and at least 3 types: uppercase, lowercase, number, or symbol.</p>
               </div>
             </div>
 
@@ -348,7 +355,7 @@
                   name="confirmPassword"
                   type="password"
                   placeholder="Re-enter your password"
-                  minlength="8"
+                  minlength="12"
                   autocomplete="new-password"
                   required
                 >

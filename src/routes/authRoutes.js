@@ -199,10 +199,17 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    if (password.length < 8) {
+    const passwordTypeCount = [
+      /[a-z]/.test(password),
+      /[A-Z]/.test(password),
+      /\d/.test(password),
+      /[^A-Za-z0-9]/.test(password)
+    ].filter(Boolean).length;
+
+    if (password.length < 12 || passwordTypeCount < 3) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 8 characters."
+        message: "Use at least 12 characters and at least 3 types: uppercase, lowercase, number, or symbol."
       });
     }
 

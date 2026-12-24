@@ -13,6 +13,54 @@ const signupButton = document.getElementById("signup-button");
 const showSignupLink = document.getElementById("show-signup");
 const showLoginLink = document.getElementById("show-login");
 const showPasswordCheckbox = document.getElementById("show-password");
+const signupPasswordInput = document.getElementById("signup-password");
+const signupPasswordFeedback = document.getElementById("signup-password-feedback");
+const signupPasswordMeter = document.getElementById("signup-password-meter");
+const signupPasswordStrength = document.getElementById("signup-password-strength");
+
+function evaluatePasswordStrength(password) {
+  const types = [
+    /[a-z]/.test(password),
+    /[A-Z]/.test(password),
+    /\d/.test(password),
+    /[^A-Za-z0-9]/.test(password)
+  ];
+  const typeCount = types.filter(Boolean).length;
+  const hasMinimumLength = password.length >= 12;
+
+  return {
+    typeCount,
+    score: Number(hasMinimumLength) + typeCount,
+    isStrong: hasMinimumLength && typeCount >= 3
+  };
+}
+
+function updateSignupPasswordStrength() {
+  if (!signupPasswordInput || !signupPasswordFeedback || !signupPasswordMeter || !signupPasswordStrength) return;
+
+  const password = signupPasswordInput.value;
+  const result = evaluatePasswordStrength(password);
+  const score = password ? result.score : 0;
+  const strength = !password ? "empty" : result.isStrong ? "strong" : score >= 3 ? "fair" : "weak";
+
+  signupPasswordFeedback.dataset.strength = strength;
+  signupPasswordMeter.style.width = `${Math.min(score, 5) * 20}%`;
+  signupPasswordFeedback.querySelector(".auth-password-meter").setAttribute("aria-valuenow", String(Math.min(score, 5)));
+
+  if (!password) {
+    signupPasswordStrength.textContent = "Use 12+ characters and at least 3 types: uppercase, lowercase, number, or symbol.";
+  } else if (result.isStrong) {
+    signupPasswordStrength.textContent = "Strong password";
+  } else if (!password || password.length < 12) {
+    signupPasswordStrength.textContent = `Add ${12 - password.length} more character${12 - password.length === 1 ? "" : "s"}.`;
+  } else {
+    signupPasswordStrength.textContent = `Add ${3 - result.typeCount} more character type${3 - result.typeCount === 1 ? "" : "s"}.`;
+  }
+}
+
+if (signupPasswordInput) {
+  signupPasswordInput.addEventListener("input", updateSignupPasswordStrength);
+}
 
 // Use the current website's origin.
 // For the real application, open http://localhost:3000.
@@ -225,10 +273,10 @@ if (signupForm) {
 
     const terms = document.getElementById("signup-terms");
 
-    if (password.length < 8) {
+    if (!evaluatePasswordStrength(password).isStrong) {
       showMessage(
         signupMessage,
-        "Password must be at least 8 characters.",
+        "Use at least 12 characters and at least 3 types: uppercase, lowercase, number, or symbol.",
         "error"
       );
       return;
@@ -266,6 +314,7 @@ if (signupForm) {
       });
 
       signupForm.reset();
+      updateSignupPasswordStrength();
 
       showLogin();
       window.location.hash = "login";

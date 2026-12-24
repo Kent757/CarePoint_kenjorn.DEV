@@ -37,6 +37,7 @@ const DOM = {
   pageTitle: document.getElementById("topbar-page-title"),
   toastMessage: document.getElementById("patient-toast-message"),
   logoutBtn: document.getElementById("logout-button"),
+  mobileLogoutBtn: document.getElementById("mobile-logout-button"),
 
   // User Profile
   topbarPatientName: document.getElementById("topbar-patient-name"),
@@ -648,21 +649,21 @@ function renderAppointmentsHistoryTable() {
 
     return `
       <tr>
-        <td>
+        <td data-label="Scheduled">
           <strong>${escapeHTML(formatDate(a.appointmentDate))}</strong>
         </td>
-        <td style="max-width: 320px; word-break: break-word;">
+        <td data-label="Reason" style="max-width: 320px; word-break: break-word;">
           ${escapeHTML(a.reason || "General Consultation")}
         </td>
-        <td>
+        <td data-label="Status">
           <span class="status-pill ${statusCls}">
             ${escapeHTML(status)}
           </span>
         </td>
-        <td style="color: #64748b; font-size: 12.5px;">
+        <td data-label="Submitted" style="color: #64748b; font-size: 12.5px;">
           ${escapeHTML(formatDate(a.createdAt))}
         </td>
-        <td>${actionBtn}</td>
+        <td data-label="Action">${actionBtn}</td>
       </tr>
     `;
   }).join("");
@@ -919,18 +920,19 @@ if (DOM.btnRefreshQueueView) {
 
 // ─── Sign Out ─────────────────────────────────────────────────────────────────
 
-if (DOM.logoutBtn) {
-  DOM.logoutBtn.addEventListener("click", async () => {
-    DOM.logoutBtn.disabled = true;
+const logoutButtons = [DOM.logoutBtn, DOM.mobileLogoutBtn].filter(Boolean);
+logoutButtons.forEach((button) => {
+  button.addEventListener("click", async () => {
+    logoutButtons.forEach((logoutButton) => { logoutButton.disabled = true; });
     try {
       await apiRequest(API.logout, { method: "POST" });
       window.location.replace("/index.html");
     } catch (error) {
       showToast(error.message, "error");
-      DOM.logoutBtn.disabled = false;
+      logoutButtons.forEach((logoutButton) => { logoutButton.disabled = false; });
     }
   });
-}
+});
 
 // ─── Initialization ───────────────────────────────────────────────────────────
 

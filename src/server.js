@@ -10,7 +10,10 @@ dotenv.config({
 });
 
 const connectDB = require("./config/db");
-const { loginRateLimiter } = require("./middleware/rateLimitMiddleware");
+const {
+  apiRateLimiter,
+  loginRateLimiter
+} = require("./middleware/rateLimitMiddleware");
 
 const queueRoutes = require("./routes/queueRoutes");
 const authRoutes = require("./routes/authRoutes");
@@ -27,6 +30,13 @@ app.set("trust proxy", 1);
 
 if (!process.env.SESSION_SECRET) {
   throw new Error("SESSION_SECRET is missing from .env");
+}
+
+if (
+  process.env.NODE_ENV === "production" &&
+  process.env.SESSION_SECRET.length < 32
+) {
+  throw new Error("SESSION_SECRET must be at least 32 characters in production.");
 }
 
 if (!process.env.MONGODB_URI) {
@@ -111,6 +121,8 @@ app.use(
 app.use(express.static(path.join(__dirname, "../public")));
 
 // ─── API Routes ───────────────────────────────────────────────────────────────
+// Apply a shared baseline limit before route-specific authentication limits.
+app.use("/api", apiRateLimiter);
 app.use("/api/auth", loginRateLimiter, authRoutes);
 app.use("/api/queue", queueRoutes);
 app.use("/api/appointments", appointmentRoutes);

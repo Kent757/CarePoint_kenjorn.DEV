@@ -511,3 +511,116 @@ function initGoogleSignIn() {
 fetchGoogleClientId().finally(() => {
   initGoogleSignIn();
 });
+
+// ==================== BRAND PANEL BACKGROUND CAROUSEL (DESKTOP) ====================
+
+const AUTH_BG_SLIDES = [
+  {
+    src: "./images/clinic-login-doctor.jpg",
+    position: "center 32%"
+  },
+  {
+    src: "./images/clinic-login-booking.jpg",
+    position: "42% 38%"
+  },
+  {
+    src: "./images/clinic-login-reception.jpg",
+    position: "34% center"
+  }
+];
+
+function initAuthBackgroundCarousel() {
+  const slidesContainer = document.getElementById("auth-bg-slides");
+  const dotsContainer = document.getElementById("auth-bg-dots");
+  if (!slidesContainer || !dotsContainer || AUTH_BG_SLIDES.length === 0) return;
+
+  if (AUTH_BG_SLIDES.length === 1) {
+    dotsContainer.hidden = true;
+    return;
+  }
+
+  const desktopQuery = window.matchMedia("(min-width: 769px)");
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const SLIDE_INTERVAL_MS = 5500;
+
+  let activeIndex = 0;
+  let timerId = null;
+
+  const firstSlide = slidesContainer.querySelector(".auth-bg-slide");
+  const slideElements = AUTH_BG_SLIDES.map((slide, index) => {
+    const el = index === 0 && firstSlide ? firstSlide : document.createElement("div");
+    el.className = `auth-bg-slide${index === 0 ? " is-active" : ""}`;
+    el.style.backgroundImage = `url("${slide.src}")`;
+    el.style.backgroundPosition = slide.position || "center center";
+    if (!el.parentNode) {
+      slidesContainer.appendChild(el);
+    }
+    return el;
+  });
+
+  dotsContainer.innerHTML = "";
+  dotsContainer.hidden = false;
+
+  const dotElements = slideElements.map((_, index) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = `auth-bg-dot${index === 0 ? " is-active" : ""}`;
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-selected", String(index === 0));
+    dot.setAttribute("aria-label", `Show background slide ${index + 1}`);
+    dot.addEventListener("click", () => {
+      goToSlide(index);
+      startAutoAdvance();
+    });
+    dotsContainer.appendChild(dot);
+    return dot;
+  });
+
+  function goToSlide(nextIndex) {
+    const normalizedIndex = (nextIndex + slideElements.length) % slideElements.length;
+    if (normalizedIndex === activeIndex) return;
+
+    slideElements[activeIndex].classList.remove("is-active");
+    dotElements[activeIndex].classList.remove("is-active");
+    dotElements[activeIndex].setAttribute("aria-selected", "false");
+
+    activeIndex = normalizedIndex;
+    slideElements[activeIndex].classList.add("is-active");
+    dotElements[activeIndex].classList.add("is-active");
+    dotElements[activeIndex].setAttribute("aria-selected", "true");
+  }
+
+  function stopAutoAdvance() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function startAutoAdvance() {
+    stopAutoAdvance();
+    if (!desktopQuery.matches || reducedMotionQuery.matches) return;
+    timerId = setInterval(() => {
+      goToSlide(activeIndex + 1);
+    }, SLIDE_INTERVAL_MS);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopAutoAdvance();
+    } else {
+      startAutoAdvance();
+    }
+  });
+
+  if (typeof desktopQuery.addEventListener === "function") {
+    desktopQuery.addEventListener("change", startAutoAdvance);
+  }
+  if (typeof reducedMotionQuery.addEventListener === "function") {
+    reducedMotionQuery.addEventListener("change", startAutoAdvance);
+  }
+
+  startAutoAdvance();
+}
+
+initAuthBackgroundCarousel();

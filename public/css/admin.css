@@ -923,13 +923,15 @@ body.admin-body {
   display: flex;
   align-items: center;
   gap: 10px;
+  text-shadow: 0 2px 10px rgba(10, 26, 74, 0.42);
 }
 
 .hero-banner-subtitle {
   font-size: 14.5px;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.90);
   margin: 0 0 16px 0;
   font-weight: 400;
+  text-shadow: 0 1px 8px rgba(10, 26, 74, 0.42);
 }
 
 .hero-accent-line {
@@ -939,32 +941,39 @@ body.admin-body {
   border-radius: 4px;
 }
 
-/* Hospital building decorative illustration on right */
+/* Clinic Photo Backdrop on right */
 .hero-banner-graphic {
   position: absolute;
   right: 0;
   top: 0;
   bottom: 0;
-  width: 440px;
+  width: 520px;
+  max-width: 52%;
   pointer-events: none;
-  background: radial-gradient(circle at 75% 50%, rgba(255, 255, 255, 0.15), transparent 70%);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 32px;
+  z-index: 1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 26%, #000000 58%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 26%, #000000 58%);
 }
 
-.hospital-silhouette-wrap {
-  opacity: 0.9;
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.hero-banner-graphic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(24, 62, 162, 0.65) 0%,
+    rgba(24, 62, 162, 0.14) 55%,
+    rgba(14, 39, 107, 0.18) 100%
+  );
 }
 
-.hospital-building-svg {
-  width: 260px;
-  height: 120px;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+.hero-banner-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 46%;
 }
 
 /* ==========================================================================
@@ -2653,7 +2662,22 @@ body.admin-body {
     padding: 24px 20px;
   }
   .hero-banner-graphic {
-    display: none;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    -webkit-mask-image: linear-gradient(115deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.45) 42%, rgba(0, 0, 0, 0.92) 100%);
+    mask-image: linear-gradient(115deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.45) 42%, rgba(0, 0, 0, 0.92) 100%);
+  }
+  .hero-banner-graphic::after {
+    background: linear-gradient(
+      115deg,
+      rgba(11, 31, 84, 0.88) 0%,
+      rgba(23, 63, 168, 0.68) 46%,
+      rgba(14, 39, 107, 0.28) 100%
+    );
+  }
+  .hero-banner-photo {
+    object-position: 62% 48%;
   }
   .admin-stats-grid {
     grid-template-columns: 1fr;

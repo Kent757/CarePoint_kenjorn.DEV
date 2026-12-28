@@ -940,7 +940,7 @@ footer {
     right: 44px;
     bottom: 34px;
     z-index: 3;
-    display: flex;
+    display: none;
     align-items: center;
     gap: 8px;
     padding: 7px 11px;
@@ -950,10 +950,6 @@ footer {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     pointer-events: auto;
-  }
-
-  .auth-brand-footer {
-    padding-right: 96px;
   }
 
   .auth-bg-dots[hidden] {

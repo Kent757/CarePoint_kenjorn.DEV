@@ -191,7 +191,6 @@
                 <div class="cp-prof-badges" id="cp-my-prof-badges"></div>
               </div>
             </div>
-            <button type="button" class="cp-prof-close" id="cp-my-prof-close" aria-label="Close profile dialog">&times;</button>
           </div>
 
           <form id="cp-my-prof-form" style="display:flex;flex-direction:column;flex:1;min-height:0;">
@@ -324,7 +323,6 @@
                 <div class="cp-prof-badges" id="cp-inspect-badges"></div>
               </div>
             </div>
-            <button type="button" class="cp-prof-close" id="cp-inspect-close" aria-label="Close inspector">&times;</button>
           </div>
 
           <div class="cp-prof-body" id="cp-inspect-body">
@@ -379,13 +377,11 @@
     const closeMyProfile = () => myOverlay.classList.remove("open");
     const closeInspector = () => inspectOverlay.classList.remove("open");
 
-    document.getElementById("cp-my-prof-close")?.addEventListener("click", closeMyProfile);
     document.getElementById("cp-my-prof-cancel")?.addEventListener("click", closeMyProfile);
     myOverlay?.addEventListener("click", (e) => {
       if (e.target === myOverlay) closeMyProfile();
     });
 
-    document.getElementById("cp-inspect-close")?.addEventListener("click", closeInspector);
     document.getElementById("cp-inspect-close-bottom")?.addEventListener("click", closeInspector);
     inspectOverlay?.addEventListener("click", (e) => {
       if (e.target === inspectOverlay) closeInspector();

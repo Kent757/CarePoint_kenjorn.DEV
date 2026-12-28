@@ -17,7 +17,6 @@
             <p>Official Policies, Privacy Guidelines, Help & System Details</p>
           </div>
         </div>
-        <button type="button" class="cp-info-close-btn" id="cp-info-close-btn" aria-label="Close modal">&times;</button>
       </header>
 
       <!-- Navigation Tabs -->
@@ -433,10 +432,6 @@
   function bindModalEvents() {
     const overlay = document.getElementById("carepoint-info-overlay");
     if (!overlay) return;
-
-    // Close button (top right)
-    const closeBtn = document.getElementById("cp-info-close-btn");
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
 
     // Close button (bottom right)
     const bottomCloseBtn = document.getElementById("cp-info-btn-close-bottom");

@@ -41,7 +41,6 @@ router.get("/my-status", requireLogin, async (req, res) => {
         success: true,
         hasActiveQueue: false,
         currentlyServingNumber: currentlyServing ? currentlyServing.queueNumber : null,
-        currentlyServingName: currentlyServing ? currentlyServing.patientName : null,
         totalWaitingCount,
         lastUpdated: new Date().toISOString()
       });
@@ -93,7 +92,6 @@ router.get("/my-status", requireLogin, async (req, res) => {
       position,
       aheadCount,
       currentlyServingNumber: currentlyServing ? currentlyServing.queueNumber : null,
-      currentlyServingName: currentlyServing ? currentlyServing.patientName : null,
       totalWaitingCount,
       estimatedWaitMinutes: aheadCount > 0 ? aheadCount * 12 : null,
       lastUpdated: new Date().toISOString()

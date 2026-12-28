@@ -5,6 +5,7 @@ const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const Notification = require("../models/Notification");
 const { requireLogin } = require("../middleware/authMiddleware");
+const { registrationRateLimiter } = require("../middleware/rateLimitMiddleware");
 const {
   ALLOWED_GENDERS,
   ALLOWED_BLOOD_TYPES,
@@ -182,7 +183,7 @@ router.post("/google", async (req, res) => {
 });
 
 // REGISTER: Create a patient account only
-router.post("/register", async (req, res) => {
+router.post("/register", registrationRateLimiter, async (req, res) => {
   try {
     const { fullName, email, password, phone } = req.body;
 
@@ -199,6 +200,27 @@ router.post("/register", async (req, res) => {
       });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+    if (
+      fullName.trim().length > 100 ||
+      normalizedEmail.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
+      (phone !== undefined &&
+        (typeof phone !== "string" || phone.trim().length > 30))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please check the name, email, and phone number and try again."
+      });
+    }
+
+    if (password.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be 128 characters or fewer."
+      });
+    }
+
     const passwordTypeCount = [
       /[a-z]/.test(password),
       /[A-Z]/.test(password),
@@ -212,8 +234,6 @@ router.post("/register", async (req, res) => {
         message: "Use at least 12 characters and at least 3 types: uppercase, lowercase, number, or symbol."
       });
     }
-
-    const normalizedEmail = email.trim().toLowerCase();
 
     const existingUser = await User.findOne({
       email: normalizedEmail

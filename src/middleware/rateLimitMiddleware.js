@@ -21,6 +21,24 @@ const loginRateLimiter = rateLimit({
 });
 
 /**
+ * Slow automated public account creation. Count every attempt, including
+ * successful registrations, so creating accounts cannot bypass the limit.
+ */
+const registrationRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many registration attempts. Please try again in an hour."
+  },
+  handler(req, res, next, options) {
+    res.status(options.statusCode).json(options.message);
+  }
+});
+
+/**
  * General API rate limiter — applied to all other API routes.
  * 200 requests per 15-minute window per IP.
  */
@@ -40,5 +58,6 @@ const apiRateLimiter = rateLimit({
 
 module.exports = {
   loginRateLimiter,
+  registrationRateLimiter,
   apiRateLimiter
 };

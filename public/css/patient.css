@@ -1522,9 +1522,44 @@ body.patient-body {
     padding: 22px 18px;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   }
+  .booking-form-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 18px 16px;
+    margin-bottom: 18px;
+    border-radius: 18px;
+  }
   .booking-form-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .booking-form-grid .form-group {
+    width: 100%;
+    min-width: 0;
+  }
+  #appointment-date,
+  #appointment-reason {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  #appointment-date {
+    height: 48px;
+    padding: 0 12px;
+    color-scheme: light;
+  }
+  #appointment-reason {
+    height: 96px;
+    min-height: 96px;
+    padding: 12px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  #appointment-submit {
+    width: 100%;
+    min-height: 48px;
   }
   .patient-form-group input,
   .patient-form-group select,

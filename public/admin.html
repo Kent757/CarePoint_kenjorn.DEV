@@ -899,7 +899,7 @@
               <span class="reports-recent-count" id="report-recent-count">0 records</span>
             </div>
             <div class="reports-recent-list" id="report-recent-appointments"></div>
-          </div>
+          </section>
         </section>
 
         <!-- ==================================================================
@@ -910,28 +910,59 @@
             <div class="page-header-info">
               <span class="settings-eyebrow"><i data-lucide="sliders-horizontal"></i> SYSTEM CONFIGURATION</span>
               <h2 id="settings-heading">Clinic Settings</h2>
-              <p>Manage the clinic profile, operating schedule, and appointment rules.</p>
+              <p>Manage your clinic identity, operating schedule, and daily queue behavior.</p>
             </div>
-            <span class="settings-save-hint"><i data-lucide="lock-keyhole"></i> Admin access only</span>
+            <div class="settings-header-badges">
+              <span class="settings-status-pill" id="settings-save-status">
+                <span class="settings-status-dot" aria-hidden="true"></span>
+                <span id="settings-status-text">Preferences synced</span>
+              </span>
+              <span class="settings-save-hint"><i data-lucide="lock-keyhole"></i> Admin access only</span>
+            </div>
           </div>
 
           <div class="settings-layout">
-            <form id="clinic-settings-form" class="settings-form" onsubmit="event.preventDefault(); alert('Settings saved successfully.');">
+            <form id="clinic-settings-form" class="settings-form" novalidate>
               <section class="admin-card settings-card" aria-labelledby="settings-profile-title">
                 <div class="settings-section-heading">
                   <span class="settings-section-icon settings-icon-blue"><i data-lucide="building-2"></i></span>
-                  <div><h3 id="settings-profile-title">Clinic profile</h3><p>Basic details used across the staff and patient portals.</p></div>
+                  <div>
+                    <h3 id="settings-profile-title">Clinic profile</h3>
+                    <p>Basic details displayed across clinic schedules and portals.</p>
+                  </div>
                 </div>
-                <div class="settings-field-grid">
+                <div class="settings-field-grid settings-field-columns">
                   <div class="admin-form-group settings-field-wide">
                     <label for="settings-clinic-name">Clinic name</label>
-                    <input type="text" id="settings-clinic-name" class="admin-form-input" value="CarePoint Medical Clinic" required>
-                    <small>Shown on appointment and clinic pages.</small>
+                    <div class="settings-input-wrap">
+                      <i data-lucide="hospital" aria-hidden="true"></i>
+                      <input type="text" id="settings-clinic-name" class="admin-form-input" value="CarePoint Medical Clinic" required>
+                    </div>
+                    <small>Shown on appointment summaries and patient portal headers.</small>
+                  </div>
+                  <div class="admin-form-group">
+                    <label for="settings-operating-hours">Operating hours</label>
+                    <div class="settings-input-wrap">
+                      <i data-lucide="clock-3" aria-hidden="true"></i>
+                      <input type="text" id="settings-operating-hours" class="admin-form-input" value="Monday – Saturday: 8:00 AM – 5:00 PM">
+                    </div>
+                    <small>Days and opening hours patients should follow.</small>
+                  </div>
+                  <div class="admin-form-group">
+                    <label for="settings-clinic-contact">Reception contact</label>
+                    <div class="settings-input-wrap">
+                      <i data-lucide="phone" aria-hidden="true"></i>
+                      <input type="text" id="settings-clinic-contact" class="admin-form-input" value="(02) 8123-4567 • desk@carepoint.local">
+                    </div>
+                    <small>Front-desk phone or support email reference.</small>
                   </div>
                   <div class="admin-form-group settings-field-wide">
-                    <label for="settings-operating-hours">Operating hours</label>
-                    <input type="text" id="settings-operating-hours" class="admin-form-input" value="Monday – Saturday: 8:00 AM – 5:00 PM">
-                    <small>Include the days and opening hours patients should follow.</small>
+                    <label for="settings-clinic-address">Clinic location</label>
+                    <div class="settings-input-wrap">
+                      <i data-lucide="map-pin" aria-hidden="true"></i>
+                      <input type="text" id="settings-clinic-address" class="admin-form-input" value="Main Outpatient Building, Ground Floor">
+                    </div>
+                    <small>Building or counter guidance shown to walk-in and scheduled visitors.</small>
                   </div>
                 </div>
               </section>
@@ -939,7 +970,10 @@
               <section class="admin-card settings-card" aria-labelledby="settings-operations-title">
                 <div class="settings-section-heading">
                   <span class="settings-section-icon settings-icon-violet"><i data-lucide="calendar-clock"></i></span>
-                  <div><h3 id="settings-operations-title">Appointments &amp; queue</h3><p>Set the default slot length and emergency handling policy.</p></div>
+                  <div>
+                    <h3 id="settings-operations-title">Appointments &amp; queue</h3>
+                    <p>Configure consultation slot timing, emergency triage, and desk preferences.</p>
+                  </div>
                 </div>
                 <div class="settings-field-grid settings-field-columns">
                   <div class="admin-form-group">
@@ -955,26 +989,94 @@
                       <option value="15">15 minutes</option>
                       <option value="30" selected>30 minutes</option>
                       <option value="45">45 minutes</option>
+                      <option value="60">60 minutes</option>
                     </select>
                   </div>
                 </div>
-                <div class="settings-policy-note"><i data-lucide="info"></i><span>Emergency priority is handled before regular queue entries.</span></div>
+
+                <div class="settings-toggle-list" role="group" aria-label="Queue and notification preferences">
+                  <label class="settings-toggle-item" for="settings-sound-alerts">
+                    <span class="settings-toggle-copy">
+                      <strong>Audio notification alerts</strong>
+                      <small>Play chime when new appointments or queue requests arrive</small>
+                    </span>
+                    <span class="settings-switch">
+                      <input type="checkbox" id="settings-sound-alerts" checked>
+                      <span class="settings-switch-slider" aria-hidden="true"></span>
+                    </span>
+                  </label>
+
+                  <label class="settings-toggle-item" for="settings-auto-priority">
+                    <span class="settings-toggle-copy">
+                      <strong>Auto-prioritize urgent triage</strong>
+                      <small>Keep Emergency, Senior Citizen, and PWD queue order active</small>
+                    </span>
+                    <span class="settings-switch">
+                      <input type="checkbox" id="settings-auto-priority" checked>
+                      <span class="settings-switch-slider" aria-hidden="true"></span>
+                    </span>
+                  </label>
+
+                  <label class="settings-toggle-item" for="settings-allow-walkins">
+                    <span class="settings-toggle-copy">
+                      <strong>Allow same-day walk-ins</strong>
+                      <small>Enable front-desk staff to issue walk-in queue numbers</small>
+                    </span>
+                    <span class="settings-switch">
+                      <input type="checkbox" id="settings-allow-walkins" checked>
+                      <span class="settings-switch-slider" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="settings-policy-note"><i data-lucide="info"></i><span>Emergency priority entries are automatically placed ahead of regular consultations.</span></div>
               </section>
 
               <div class="settings-form-footer">
-                <span><i data-lucide="shield-check"></i> Review changes before saving.</span>
-                <button type="submit" class="btn-primary"><i data-lucide="save"></i><span>Save settings</span></button>
+                <span class="settings-footer-hint" id="settings-footer-hint"><i data-lucide="shield-check"></i><span>Preferences are synced on this device.</span></span>
+                <div class="settings-footer-actions">
+                  <button type="button" class="btn-secondary" id="btn-reset-settings"><i data-lucide="rotate-ccw"></i><span>Reset defaults</span></button>
+                  <button type="submit" class="btn-primary" id="btn-save-settings"><i data-lucide="save"></i><span>Save settings</span></button>
+                </div>
               </div>
             </form>
 
-            <aside class="settings-side-card" aria-label="Settings overview">
-              <div class="settings-side-icon"><i data-lucide="activity"></i></div>
-              <span class="settings-side-label">CLINIC OPERATIONS</span>
-              <h3>Keep daily workflows consistent.</h3>
-              <p>These defaults help staff manage patient appointments and urgent queue entries.</p>
+            <aside class="settings-side-card" aria-label="Live settings summary">
+              <div class="settings-side-top">
+                <div class="settings-side-icon"><i data-lucide="activity"></i></div>
+                <span class="settings-side-label">LIVE SUMMARY</span>
+              </div>
+              <h3 id="preview-clinic-name">CarePoint Medical Clinic</h3>
+              <p id="preview-clinic-address">Main Outpatient Building, Ground Floor</p>
+
               <div class="settings-side-divider"></div>
-              <div class="settings-side-detail"><i data-lucide="calendar-check-2"></i><span><strong>Appointments</strong><small>Default consultation slots</small></span></div>
-              <div class="settings-side-detail"><i data-lucide="heart-pulse"></i><span><strong>Emergency protocol</strong><small>Priority queue handling</small></span></div>
+
+              <div class="settings-side-metrics">
+                <div class="settings-side-detail">
+                  <i data-lucide="clock-3"></i>
+                  <span><small>Operating hours</small><strong id="preview-operating-hours">Monday – Saturday: 8:00 AM – 5:00 PM</strong></span>
+                </div>
+                <div class="settings-side-detail">
+                  <i data-lucide="calendar-check-2"></i>
+                  <span><small>Consultation slot</small><strong id="preview-slot-duration">30 minutes</strong></span>
+                </div>
+                <div class="settings-side-detail">
+                  <i data-lucide="heart-pulse"></i>
+                  <span><small>Emergency protocol</small><strong id="preview-emergency-policy">Priority 1: Immediate triage override</strong></span>
+                </div>
+                <div class="settings-side-detail">
+                  <i data-lucide="volume-2"></i>
+                  <span><small>Audio alerts</small><strong id="preview-sound-alerts">Enabled</strong></span>
+                </div>
+              </div>
+
+              <div class="settings-side-divider"></div>
+
+              <div class="settings-side-pills">
+                <span class="settings-side-pill is-on" id="preview-priority-chip">Auto-Priority ON</span>
+                <span class="settings-side-pill is-on" id="preview-walkin-chip">Walk-ins ON</span>
+              </div>
+              <p class="settings-side-footnote">Preview updates live as you adjust fields before saving.</p>
             </aside>
           </div>
         </section>

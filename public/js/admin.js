@@ -1666,6 +1666,11 @@ function setupNotificationListeners() {
       notifSoundEnabled = !notifSoundEnabled;
       localStorage.setItem("carepoint_notif_sound", notifSoundEnabled);
       updateSoundToggleUI();
+      const soundSwitch = document.getElementById("settings-sound-alerts");
+      if (soundSwitch) {
+        soundSwitch.checked = notifSoundEnabled;
+        syncClinicSettingsPreview();
+      }
       if (notifSoundEnabled) playNotificationSound(); // play test chime
       showToast(notifSoundEnabled ? "🔔 Sound alerts enabled." : "🔇 Sound alerts muted.", "success");
     });
@@ -1907,12 +1912,194 @@ async function runAdminLiveSync() {
   }
 }
 
+// ─── Clinic Settings Controller ──────────────────────────────────────────────
+
+const CLINIC_SETTINGS_STORAGE_KEY = "carepoint_clinic_settings";
+const DEFAULT_CLINIC_SETTINGS = {
+  clinicName: "CarePoint Medical Clinic",
+  operatingHours: "Monday – Saturday: 8:00 AM – 5:00 PM",
+  clinicContact: "(02) 8123-4567 • desk@carepoint.local",
+  clinicAddress: "Main Outpatient Building, Ground Floor",
+  emergencyPolicy: "immediate",
+  slotDuration: "30",
+  autoPriority: true,
+  allowWalkins: true
+};
+
+function getClinicSettingsElements() {
+  return {
+    form: document.getElementById("clinic-settings-form"),
+    clinicName: document.getElementById("settings-clinic-name"),
+    operatingHours: document.getElementById("settings-operating-hours"),
+    clinicContact: document.getElementById("settings-clinic-contact"),
+    clinicAddress: document.getElementById("settings-clinic-address"),
+    emergencyPolicy: document.getElementById("settings-emergency-policy"),
+    slotDuration: document.getElementById("settings-slot-duration"),
+    soundAlerts: document.getElementById("settings-sound-alerts"),
+    autoPriority: document.getElementById("settings-auto-priority"),
+    allowWalkins: document.getElementById("settings-allow-walkins"),
+    resetBtn: document.getElementById("btn-reset-settings"),
+    statusPill: document.getElementById("settings-save-status"),
+    statusText: document.getElementById("settings-status-text"),
+    footerHint: document.getElementById("settings-footer-hint"),
+    previewName: document.getElementById("preview-clinic-name"),
+    previewAddress: document.getElementById("preview-clinic-address"),
+    previewHours: document.getElementById("preview-operating-hours"),
+    previewSlot: document.getElementById("preview-slot-duration"),
+    previewEmergency: document.getElementById("preview-emergency-policy"),
+    previewSound: document.getElementById("preview-sound-alerts"),
+    previewPriorityChip: document.getElementById("preview-priority-chip"),
+    previewWalkinChip: document.getElementById("preview-walkin-chip")
+  };
+}
+
+function setClinicSettingsDirtyState(isDirty) {
+  const els = getClinicSettingsElements();
+  if (els.statusPill) {
+    els.statusPill.classList.toggle("is-dirty", isDirty);
+  }
+  if (els.statusText) {
+    els.statusText.textContent = isDirty ? "Unsaved changes" : "Preferences synced";
+  }
+  const footerText = els.footerHint?.querySelector("span");
+  if (footerText) {
+    footerText.textContent = isDirty
+      ? "Review your changes and click Save settings."
+      : "Preferences are synced on this device.";
+  }
+}
+
+function syncClinicSettingsPreview() {
+  const els = getClinicSettingsElements();
+  if (!els.form) return;
+
+  if (els.previewName) {
+    els.previewName.textContent = els.clinicName?.value.trim() || DEFAULT_CLINIC_SETTINGS.clinicName;
+  }
+  if (els.previewAddress) {
+    els.previewAddress.textContent = els.clinicAddress?.value.trim() || DEFAULT_CLINIC_SETTINGS.clinicAddress;
+  }
+  if (els.previewHours) {
+    els.previewHours.textContent = els.operatingHours?.value.trim() || DEFAULT_CLINIC_SETTINGS.operatingHours;
+  }
+  if (els.previewSlot && els.slotDuration) {
+    const selectedSlot = els.slotDuration.options[els.slotDuration.selectedIndex];
+    els.previewSlot.textContent = selectedSlot ? selectedSlot.textContent : `${els.slotDuration.value} minutes`;
+  }
+  if (els.previewEmergency && els.emergencyPolicy) {
+    const selectedPolicy = els.emergencyPolicy.options[els.emergencyPolicy.selectedIndex];
+    els.previewEmergency.textContent = selectedPolicy ? selectedPolicy.textContent : els.emergencyPolicy.value;
+  }
+  if (els.previewSound && els.soundAlerts) {
+    els.previewSound.textContent = els.soundAlerts.checked ? "Enabled" : "Muted";
+  }
+  if (els.previewPriorityChip && els.autoPriority) {
+    const active = els.autoPriority.checked;
+    els.previewPriorityChip.classList.toggle("is-on", active);
+    els.previewPriorityChip.textContent = active ? "Auto-Priority ON" : "Auto-Priority OFF";
+  }
+  if (els.previewWalkinChip && els.allowWalkins) {
+    const active = els.allowWalkins.checked;
+    els.previewWalkinChip.classList.toggle("is-on", active);
+    els.previewWalkinChip.textContent = active ? "Walk-ins ON" : "Walk-ins OFF";
+  }
+}
+
+function applyClinicSettingsToForm(settings) {
+  const els = getClinicSettingsElements();
+  if (!els.form) return;
+
+  if (els.clinicName) els.clinicName.value = settings.clinicName;
+  if (els.operatingHours) els.operatingHours.value = settings.operatingHours;
+  if (els.clinicContact) els.clinicContact.value = settings.clinicContact;
+  if (els.clinicAddress) els.clinicAddress.value = settings.clinicAddress;
+  if (els.emergencyPolicy) els.emergencyPolicy.value = settings.emergencyPolicy;
+  if (els.slotDuration) els.slotDuration.value = settings.slotDuration;
+  if (els.soundAlerts) els.soundAlerts.checked = notifSoundEnabled;
+  if (els.autoPriority) els.autoPriority.checked = Boolean(settings.autoPriority);
+  if (els.allowWalkins) els.allowWalkins.checked = Boolean(settings.allowWalkins);
+
+  syncClinicSettingsPreview();
+  setClinicSettingsDirtyState(false);
+}
+
+function setupClinicSettings() {
+  const els = getClinicSettingsElements();
+  if (!els.form) return;
+
+  let initialSettings = { ...DEFAULT_CLINIC_SETTINGS };
+  try {
+    const stored = localStorage.getItem(CLINIC_SETTINGS_STORAGE_KEY);
+    if (stored) {
+      initialSettings = { ...DEFAULT_CLINIC_SETTINGS, ...JSON.parse(stored) };
+    }
+  } catch (e) {
+    // Ignore invalid stored settings and fall back to defaults
+  }
+
+  applyClinicSettingsToForm(initialSettings);
+
+  els.form.addEventListener("input", () => {
+    syncClinicSettingsPreview();
+    setClinicSettingsDirtyState(true);
+  });
+
+  els.form.addEventListener("change", () => {
+    syncClinicSettingsPreview();
+    setClinicSettingsDirtyState(true);
+  });
+
+  els.form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!els.clinicName?.value.trim()) {
+      showToast("Clinic name is required.", "error");
+      els.clinicName?.focus();
+      return;
+    }
+
+    const updated = {
+      clinicName: els.clinicName.value.trim(),
+      operatingHours: els.operatingHours?.value.trim() || DEFAULT_CLINIC_SETTINGS.operatingHours,
+      clinicContact: els.clinicContact?.value.trim() || DEFAULT_CLINIC_SETTINGS.clinicContact,
+      clinicAddress: els.clinicAddress?.value.trim() || DEFAULT_CLINIC_SETTINGS.clinicAddress,
+      emergencyPolicy: els.emergencyPolicy?.value || DEFAULT_CLINIC_SETTINGS.emergencyPolicy,
+      slotDuration: els.slotDuration?.value || DEFAULT_CLINIC_SETTINGS.slotDuration,
+      autoPriority: Boolean(els.autoPriority?.checked),
+      allowWalkins: Boolean(els.allowWalkins?.checked)
+    };
+
+    localStorage.setItem(CLINIC_SETTINGS_STORAGE_KEY, JSON.stringify(updated));
+
+    if (els.soundAlerts) {
+      notifSoundEnabled = Boolean(els.soundAlerts.checked);
+      localStorage.setItem("carepoint_notif_sound", notifSoundEnabled);
+      updateSoundToggleUI();
+    }
+
+    syncClinicSettingsPreview();
+    setClinicSettingsDirtyState(false);
+    showToast("Clinic settings saved successfully.", "success");
+  });
+
+  if (els.resetBtn) {
+    els.resetBtn.addEventListener("click", () => {
+      localStorage.removeItem(CLINIC_SETTINGS_STORAGE_KEY);
+      notifSoundEnabled = true;
+      localStorage.setItem("carepoint_notif_sound", "true");
+      updateSoundToggleUI();
+      applyClinicSettingsToForm(DEFAULT_CLINIC_SETTINGS);
+      showToast("Default clinic settings restored.", "success");
+    });
+  }
+}
+
 async function initializeAdminDashboard() {
   const isAuthorized = await verifyAdminSession();
   if (!isAuthorized) return;
 
   setupNotificationListeners();
   updateSoundToggleUI();
+  setupClinicSettings();
   loadNotifications();
 
   // Run live sync every 1 second (fast auto-update without refresh!)

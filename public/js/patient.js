@@ -118,12 +118,45 @@ function formatNotificationTime(value) {
   return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
+let lastKnownPatientUnreadCount = -1;
+
+function playPatientNotificationSound() {
+  if (localStorage.getItem("carepoint_notif_sound") === "false") return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const playTone = (frequency, startTime, duration) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, ctx.currentTime + startTime);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTime + duration);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(ctx.currentTime + startTime);
+      oscillator.stop(ctx.currentTime + startTime + duration);
+    };
+    playTone(880, 0, 0.15);
+    playTone(1174.66, 0.12, 0.2);
+    setTimeout(() => ctx.close(), 500);
+  } catch (error) {
+    console.warn("Could not play patient notification sound:", error.message);
+  }
+}
+
 async function loadPatientNotifications() {
   if (!DOM.notificationList) return;
   try {
     const result = await apiRequest(API.notifications);
     AppState.notifications = Array.isArray(result.notifications) ? result.notifications : [];
     AppState.notificationUnreadCount = Number(result.unreadCount) || 0;
+    if (
+      lastKnownPatientUnreadCount >= 0 &&
+      AppState.notificationUnreadCount > lastKnownPatientUnreadCount
+    ) {
+      playPatientNotificationSound();
+    }
+    lastKnownPatientUnreadCount = AppState.notificationUnreadCount;
     if (DOM.notificationCount) {
       DOM.notificationCount.textContent = AppState.notificationUnreadCount > 99 ? "99+" : String(AppState.notificationUnreadCount);
       DOM.notificationCount.hidden = AppState.notificationUnreadCount === 0;

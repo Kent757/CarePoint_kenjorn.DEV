@@ -42,6 +42,8 @@ const AppState = {
   notificationUnreadCount: 0
 };
 
+let lastKnownStaffUnreadCount = -1;
+
 // â”€â”€â”€ DOM References â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const DOM = {
   layout: document.getElementById("staff-layout"),
@@ -170,6 +172,13 @@ async function loadStaffNotifications() {
     const result = await apiRequest(API.notifications);
     AppState.notifications = Array.isArray(result.notifications) ? result.notifications : [];
     AppState.notificationUnreadCount = Number(result.unreadCount) || 0;
+    if (
+      lastKnownStaffUnreadCount >= 0 &&
+      AppState.notificationUnreadCount > lastKnownStaffUnreadCount
+    ) {
+      playStaffChime();
+    }
+    lastKnownStaffUnreadCount = AppState.notificationUnreadCount;
     if (DOM.notificationCount) {
       DOM.notificationCount.textContent = AppState.notificationUnreadCount > 99 ? "99+" : String(AppState.notificationUnreadCount);
       DOM.notificationCount.hidden = AppState.notificationUnreadCount === 0;
@@ -488,7 +497,12 @@ async function loadOverviewData() {
 
 // â”€â”€â”€ Sound System â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+let lastStaffChimeAt = 0;
 function playStaffChime() {
+  if (localStorage.getItem("carepoint_notif_sound") === "false") return;
+  const now = Date.now();
+  if (now - lastStaffChimeAt < 900) return;
+  lastStaffChimeAt = now;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const playTone = (freq, startTime, duration) => {

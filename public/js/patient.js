@@ -121,27 +121,7 @@ function formatNotificationTime(value) {
 let lastKnownPatientUnreadCount = -1;
 
 function playPatientNotificationSound() {
-  if (localStorage.getItem("carepoint_notif_sound") === "false") return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const playTone = (frequency, startTime, duration) => {
-      const oscillator = ctx.createOscillator();
-      const gain = ctx.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, ctx.currentTime + startTime);
-      gain.gain.setValueAtTime(0.2, ctx.currentTime + startTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTime + duration);
-      oscillator.connect(gain);
-      gain.connect(ctx.destination);
-      oscillator.start(ctx.currentTime + startTime);
-      oscillator.stop(ctx.currentTime + startTime + duration);
-    };
-    playTone(880, 0, 0.15);
-    playTone(1174.66, 0.12, 0.2);
-    setTimeout(() => ctx.close(), 500);
-  } catch (error) {
-    console.warn("Could not play patient notification sound:", error.message);
-  }
+  window.CarePointNotificationSound?.play();
 }
 
 async function loadPatientNotifications() {

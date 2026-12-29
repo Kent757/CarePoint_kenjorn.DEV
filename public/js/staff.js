@@ -499,30 +499,11 @@ async function loadOverviewData() {
 
 let lastStaffChimeAt = 0;
 function playStaffChime() {
-  if (localStorage.getItem("carepoint_notif_sound") === "false") return;
+  if (!window.CarePointNotificationSound?.isEnabled()) return;
   const now = Date.now();
   if (now - lastStaffChimeAt < 900) return;
   lastStaffChimeAt = now;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const playTone = (freq, startTime, duration) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + startTime);
-      gain.gain.setValueAtTime(0.2, ctx.currentTime + startTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + startTime);
-      osc.stop(ctx.currentTime + startTime + duration);
-    };
-    playTone(880, 0, 0.15);       // A5
-    playTone(1174.66, 0.12, 0.2); // D6
-    setTimeout(() => ctx.close(), 500);
-  } catch (e) {
-    // AudioContext blocked before interaction
-  }
+  window.CarePointNotificationSound?.play();
 }
 
 // â”€â”€â”€ View 2: Queue Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

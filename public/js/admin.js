@@ -1455,26 +1455,7 @@ let lastKnownUnreadCount = -1; // -1 = first load, skip sound on initial fetch
 
 function playNotificationSound() {
   if (!notifSoundEnabled) return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const playTone = (freq, startTime, duration) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + startTime);
-      gain.gain.setValueAtTime(0.25, ctx.currentTime + startTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + startTime);
-      osc.stop(ctx.currentTime + startTime + duration);
-    };
-    playTone(880, 0, 0.15);       // A5
-    playTone(1174.66, 0.12, 0.2); // D6
-    setTimeout(() => ctx.close(), 500);
-  } catch (e) {
-    console.warn("Could not play notification sound:", e.message);
-  }
+  window.CarePointNotificationSound?.play();
 }
 
 function updateSoundToggleUI() {

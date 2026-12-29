@@ -2712,6 +2712,10 @@ body.admin-body {
 }
 
 /* Settings and audit activity pages */
+#view-settings {
+  padding-inline: 20px;
+}
+
 #view-audit {
   padding-inline: 28px;
 }
@@ -3395,6 +3399,7 @@ body.admin-body {
 }
 
 @media (max-width: 600px) {
+  #view-settings { padding-inline: 0; }
   #view-audit { padding-inline: 0; }
   .settings-page-header,
   .audit-page-header { align-items: flex-start; flex-direction: column; gap: 12px; }

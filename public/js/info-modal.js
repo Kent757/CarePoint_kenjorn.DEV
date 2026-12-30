@@ -361,7 +361,10 @@
       const container = document.createElement("div");
       container.innerHTML = MODAL_HTML;
       document.body.appendChild(container.firstElementChild);
-      if (document.body.classList.contains("patient-body")) {
+      if (
+        document.body.classList.contains("patient-body") ||
+        document.body.classList.contains("auth-body")
+      ) {
         document.getElementById("tab-btn-info")?.remove();
         document.getElementById("cp-panel-info")?.remove();
         const subtitle = document.querySelector("#carepoint-info-overlay .cp-info-title-group p");
@@ -376,7 +379,10 @@
 
   // Switch to specific tab
   function switchTab(tabKey) {
-    const validTabs = document.body.classList.contains("patient-body")
+    const hideSystemInfo =
+      document.body.classList.contains("patient-body") ||
+      document.body.classList.contains("auth-body");
+    const validTabs = hideSystemInfo
       ? ["policy", "privacy", "help"]
       : ["policy", "privacy", "help", "info"];
     if (!validTabs.includes(tabKey)) tabKey = "policy";

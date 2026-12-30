@@ -58,6 +58,8 @@ const DOM = {
   notificationSummary: document.getElementById("staff-notification-summary"),
   notificationList: document.getElementById("staff-notification-list"),
   notificationReadAll: document.getElementById("staff-notifications-read-all"),
+  soundToggleBtn: document.getElementById("staff-btn-toggle-sound"),
+  soundBtnText: document.getElementById("staff-sound-btn-text"),
 
   // User Profile
   sidebarStaffName: document.getElementById("sidebar-staff-name"),
@@ -214,7 +216,28 @@ function renderStaffNotifications() {
 }
 
 function setupStaffNotifications() {
+  updateStaffSoundToggleUI();
+
+  DOM.soundToggleBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const nextEnabled = !isStaffSoundEnabled();
+    window.CarePointNotificationSound?.setEnabled(nextEnabled);
+    window.CarePointNotificationSound?.unlock();
+    updateStaffSoundToggleUI();
+    if (nextEnabled) {
+      window.CarePointNotificationSound?.play();
+    }
+    showToast(nextEnabled ? "Notification sound enabled." : "Notification sound muted.", "success");
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === "carepoint_notif_sound") {
+      updateStaffSoundToggleUI();
+    }
+  });
+
   DOM.notificationButton?.addEventListener("click", () => {
+    window.CarePointNotificationSound?.unlock();
     const opening = DOM.notificationPanel.hidden;
     DOM.notificationPanel.hidden = !opening;
     DOM.notificationButton.setAttribute("aria-expanded", String(opening));
@@ -498,12 +521,62 @@ async function loadOverviewData() {
 // â”€â”€â”€ Sound System â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 let lastStaffChimeAt = 0;
+let hasLoadedStaffQueueOnce = false;
+let knownWaitingQueueIds = new Set();
+
+function isStaffSoundEnabled() {
+  return window.CarePointNotificationSound ? window.CarePointNotificationSound.isEnabled() : true;
+}
+
+function updateStaffSoundToggleUI() {
+  const enabled = isStaffSoundEnabled();
+  if (DOM.soundToggleBtn) {
+    DOM.soundToggleBtn.classList.toggle("sound-active", enabled);
+    DOM.soundToggleBtn.classList.toggle("sound-muted", !enabled);
+    DOM.soundToggleBtn.setAttribute("aria-pressed", String(enabled));
+    const iconEl = DOM.soundToggleBtn.querySelector("i, svg");
+    if (iconEl) {
+      iconEl.setAttribute("data-lucide", enabled ? "volume-2" : "volume-x");
+    }
+  }
+  if (DOM.soundBtnText) {
+    DOM.soundBtnText.textContent = enabled ? "Sound ON" : "Sound OFF";
+  }
+  refreshIcons();
+}
+
 function playStaffChime() {
-  if (!window.CarePointNotificationSound?.isEnabled()) return;
+  if (!isStaffSoundEnabled()) return;
   const now = Date.now();
   if (now - lastStaffChimeAt < 900) return;
   lastStaffChimeAt = now;
   window.CarePointNotificationSound?.play();
+}
+
+function processStaffWaitingQueueSound(waitingList, silent) {
+  const list = Array.isArray(waitingList) ? waitingList : [];
+  const nextIds = new Set(list.map((item) => item && item._id).filter(Boolean));
+
+  if (!hasLoadedStaffQueueOnce) {
+    hasLoadedStaffQueueOnce = true;
+    knownWaitingQueueIds = nextIds;
+    return;
+  }
+
+  let hasNewWaitingPatient = false;
+  for (const id of nextIds) {
+    if (!knownWaitingQueueIds.has(id)) {
+      hasNewWaitingPatient = true;
+      break;
+    }
+  }
+
+  knownWaitingQueueIds = nextIds;
+
+  if (silent && hasNewWaitingPatient) {
+    playStaffChime();
+    showToast("New patient added to queue!", "info");
+  }
 }
 
 // â”€â”€â”€ View 2: Queue Management â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -526,7 +599,6 @@ async function loadQueueData(silent = false) {
 
     const queueHash = JSON.stringify(waitingQueue) + JSON.stringify(allStatuses);
     if (!silent || queueHash !== AppState._lastQueueHash) {
-      const prevWaitingCount = AppState.allQueueEntries ? AppState.allQueueEntries.length : 0;
       AppState._lastQueueHash = queueHash;
       AppState.allQueueEntries = waitingQueue;
 
@@ -541,11 +613,7 @@ async function loadQueueData(silent = false) {
       }
 
       renderQueueTable();
-
-      if (silent && prevWaitingCount > 0 && waitingQueue.length > prevWaitingCount) {
-        playStaffChime();
-        showToast("ðŸ‘¥ New patient added to queue!", "info");
-      }
+      processStaffWaitingQueueSound(waitingQueue, silent);
     }
   } catch (err) {
     console.error("Queue data load error:", err.message);
@@ -1257,12 +1325,20 @@ async function runStaffLiveSync() {
   isLiveSyncingStaff = true;
   try {
     await loadStaffNotifications();
-    if (AppState.activeView === "appointments") {
-      await loadAppointmentsData(true);
-    } else if (AppState.activeView === "queue") {
+    if (AppState.activeView === "queue") {
       await loadQueueData(true);
-    } else if (AppState.activeView === "overview") {
-      await loadOverviewData();
+    } else {
+      if (AppState.activeView === "appointments") {
+        await loadAppointmentsData(true);
+      } else if (AppState.activeView === "overview") {
+        await loadOverviewData();
+      }
+      try {
+        const queueRes = await apiRequest(API.queue);
+        processStaffWaitingQueueSound(queueRes.data, true);
+      } catch (e) {
+        // transient
+      }
     }
   } catch (e) {
     // transient background error

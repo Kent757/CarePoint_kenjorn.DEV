@@ -56,6 +56,8 @@ const DOM = {
   notificationSummary: document.getElementById("patient-notification-summary"),
   notificationList: document.getElementById("patient-notification-list"),
   notificationReadAll: document.getElementById("patient-notifications-read-all"),
+  soundToggleBtn: document.getElementById("patient-btn-toggle-sound"),
+  soundBtnText: document.getElementById("patient-sound-btn-text"),
 
   // Overview Stats
   statTotalAppointments: document.getElementById("stat-total-appointments"),
@@ -119,9 +121,74 @@ function formatNotificationTime(value) {
 }
 
 let lastKnownPatientUnreadCount = -1;
+const lastKnownPatientQueueState = {
+  initialized: false,
+  hasActiveQueue: false,
+  status: null,
+  queueNumber: null
+};
 
-function playPatientNotificationSound() {
-  window.CarePointNotificationSound?.play();
+function isPatientSoundEnabled() {
+  return window.CarePointNotificationSound ? window.CarePointNotificationSound.isEnabled() : true;
+}
+
+function updatePatientSoundToggleUI() {
+  const enabled = isPatientSoundEnabled();
+  if (DOM.soundToggleBtn) {
+    DOM.soundToggleBtn.classList.toggle("sound-active", enabled);
+    DOM.soundToggleBtn.classList.toggle("sound-muted", !enabled);
+    DOM.soundToggleBtn.setAttribute("aria-pressed", String(enabled));
+    const iconEl = DOM.soundToggleBtn.querySelector("i, svg");
+    if (iconEl) {
+      iconEl.setAttribute("data-lucide", enabled ? "volume-2" : "volume-x");
+    }
+  }
+  if (DOM.soundBtnText) {
+    DOM.soundBtnText.textContent = enabled ? "Sound ON" : "Sound OFF";
+  }
+  renderIcons();
+}
+
+function playPatientNotificationSound(variant = "default") {
+  window.CarePointNotificationSound?.play(variant);
+}
+
+function handlePatientQueueSound(queue) {
+  const hasActiveQueue = Boolean(queue?.hasActiveQueue && queue?.entry);
+  const status = hasActiveQueue ? queue.entry.status : null;
+  const queueNumber = hasActiveQueue ? queue.entry.queueNumber : null;
+
+  if (!lastKnownPatientQueueState.initialized) {
+    lastKnownPatientQueueState.initialized = true;
+    lastKnownPatientQueueState.hasActiveQueue = hasActiveQueue;
+    lastKnownPatientQueueState.status = status;
+    lastKnownPatientQueueState.queueNumber = queueNumber;
+    return;
+  }
+
+  const becameServing =
+    hasActiveQueue &&
+    status === "Serving" &&
+    (lastKnownPatientQueueState.status !== "Serving" ||
+      lastKnownPatientQueueState.queueNumber !== queueNumber);
+
+  const gotNewWaitingTicket =
+    hasActiveQueue &&
+    status === "Waiting" &&
+    (!lastKnownPatientQueueState.hasActiveQueue ||
+      lastKnownPatientQueueState.queueNumber !== queueNumber);
+
+  lastKnownPatientQueueState.hasActiveQueue = hasActiveQueue;
+  lastKnownPatientQueueState.status = status;
+  lastKnownPatientQueueState.queueNumber = queueNumber;
+
+  if (becameServing) {
+    playPatientNotificationSound("turn");
+    showToast(`It's your turn! Ticket #${queueNumber} is now being served.`, "success");
+  } else if (gotNewWaitingTicket) {
+    playPatientNotificationSound();
+    showToast(`Queue Ticket #${queueNumber} has been issued.`, "info");
+  }
 }
 
 async function loadPatientNotifications() {
@@ -172,8 +239,31 @@ function renderPatientNotifications() {
 }
 
 function setupPatientNotifications() {
+  updatePatientSoundToggleUI();
+
+  if (DOM.soundToggleBtn) {
+    DOM.soundToggleBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const nextEnabled = !isPatientSoundEnabled();
+      window.CarePointNotificationSound?.setEnabled(nextEnabled);
+      window.CarePointNotificationSound?.unlock();
+      updatePatientSoundToggleUI();
+      if (nextEnabled) {
+        playPatientNotificationSound();
+      }
+      showToast(nextEnabled ? "Notification sound enabled." : "Notification sound muted.", "success");
+    });
+  }
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === "carepoint_notif_sound") {
+      updatePatientSoundToggleUI();
+    }
+  });
+
   if (DOM.notificationButton && DOM.notificationPanel) {
     DOM.notificationButton.addEventListener("click", () => {
+      window.CarePointNotificationSound?.unlock();
       const opening = DOM.notificationPanel.hidden;
       DOM.notificationPanel.hidden = !opening;
       DOM.notificationButton.setAttribute("aria-expanded", String(opening));
@@ -478,6 +568,7 @@ async function loadOverviewData() {
 
     const summary = summaryRes.data || {};
     const queue = queueRes || {};
+    handlePatientQueueSound(queue);
 
     // 1. Stats Card 1: My Appointments
     if (DOM.statTotalAppointments) {
@@ -779,6 +870,7 @@ async function loadQueueViewData(silent = false) {
 
   try {
     const queue = await apiRequest(API.queueMyStatus);
+    handlePatientQueueSound(queue);
     const hash = JSON.stringify(queue);
     if (!silent || hash !== AppState._lastQueueHash) {
       AppState._lastQueueHash = hash;
@@ -958,6 +1050,12 @@ async function runPatientLiveSync() {
     await loadPatientNotifications();
     if (AppState.activeView === "appointments") {
       await loadAppointmentsData(true);
+      try {
+        const queue = await apiRequest(API.queueMyStatus);
+        handlePatientQueueSound(queue);
+      } catch (e) {
+        // transient
+      }
     } else if (AppState.activeView === "queue") {
       await loadQueueViewData(true);
     } else if (AppState.activeView === "overview") {

@@ -130,7 +130,19 @@
                   <h2>Notifications</h2>
                   <p id="staff-notification-summary">Appointment requests appear here.</p>
                 </div>
-                <button class="staff-notification-read-all" id="staff-notifications-read-all" type="button">Mark all read</button>
+                <div class="staff-notification-actions">
+                  <button
+                    class="staff-sound-toggle-btn sound-active"
+                    id="staff-btn-toggle-sound"
+                    type="button"
+                    title="Toggle notification alert sound (Click to test sound)"
+                    aria-pressed="true"
+                  >
+                    <i data-lucide="volume-2"></i>
+                    <span id="staff-sound-btn-text">Sound ON</span>
+                  </button>
+                  <button class="staff-notification-read-all" id="staff-notifications-read-all" type="button">Mark all read</button>
+                </div>
               </header>
               <div class="staff-notification-list" id="staff-notification-list" aria-live="polite">
                 <p class="staff-notification-empty">No appointment requests yet.</p>

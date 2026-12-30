@@ -418,6 +418,49 @@ body.patient-body {
   font-size: 12px;
 }
 
+.patient-notification-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.patient-sound-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.patient-sound-toggle-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.patient-sound-toggle-btn.sound-active:hover {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.patient-sound-toggle-btn.sound-muted {
+  color: #64748b;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.patient-sound-toggle-btn.sound-muted:hover {
+  background: #e2e8f0;
+  color: #475569;
+}
+
 .patient-notification-read-all {
   flex-shrink: 0;
   padding: 7px 10px;
@@ -1768,5 +1811,13 @@ body.patient-body {
     right: 12px;
     width: auto;
     max-width: none;
+  }
+  .patient-notification-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .patient-notification-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
